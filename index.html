@@ -133,13 +133,8 @@ main { max-width: 720px; margin: 0 auto; padding: 6px; }
   padding: 3px 2px;
   text-align: center;
   vertical-align: middle;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.tbl td.wrap-cell {
   white-space: normal;
   word-break: normal;
   overflow-wrap: normal;
@@ -147,13 +142,13 @@ main { max-width: 720px; margin: 0 auto; padding: 6px; }
 .grey-cell {
   background: var(--grey-hdr);
   color: var(--ink);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
 }
 .sub-grey-cell {
   background: var(--sub-grey);
   color: var(--ink);
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 800;
 }
 .cell-inp {
@@ -720,7 +715,7 @@ function renderExcelSheet() {
         <td colspan="3" class="grey-cell">اسم العميل</td>
         <td colspan="3" class="grey-cell">رقم الهاتف</td>
         <td colspan="3" class="grey-cell">اسم القماش</td>
-        <td colspan="3" class="grey-cell wrap-cell">بيانات الاستلام (التاريخ)</td>
+        <td colspan="3" class="grey-cell">بيانات الاستلام (التاريخ)</td>
       </tr>
       <tr>
         <td colspan="3"><input class="cell-inp" data-f="customerName" value="${esc(f.customerName)}" placeholder="اكتب اسم العميل"></td>
@@ -746,7 +741,7 @@ function renderExcelSheet() {
         <td colspan="3"><input class="cell-inp" data-f="deliveryNote" value="${esc(f.deliveryNote)}" placeholder="ملاحظة الاستلام"></td>
       </tr>
       <tr>
-        <td colspan="2" rowspan="2" class="grey-cell wrap-cell" style="font-size:10.5px">نوع التفصيل</td>
+        <td colspan="2" rowspan="2" class="grey-cell" style="font-size:10.5px">نوع التفصيل</td>
         <td colspan="2"><div class="opt-cell" data-style="سعودي">${chk(f.tailorType === "سعودي")}<span>سعودي</span></div></td>
         <td colspan="2"><div class="opt-cell" data-style="اماراتي">${chk(f.tailorType === "اماراتي")}<span>اماراتي</span></div></td>
         <td colspan="6" rowspan="2">
@@ -774,7 +769,7 @@ function renderExcelSheet() {
         <td rowspan="2" class="grey-cell">مفصل</td>
         <td rowspan="2" class="grey-cell">وسع الدور</td>
         <td rowspan="2" class="grey-cell">كفة الدور</td>
-        <td rowspan="2" class="grey-cell wrap-cell">ملاحظة مقاس</td>
+        <td rowspan="2" class="grey-cell">ملاحظة مقاس</td>
       </tr>
       <tr>
         <td class="sub-grey-cell">صدر</td>
