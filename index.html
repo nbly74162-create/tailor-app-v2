@@ -7,19 +7,26 @@
 <style>
 :root {
   --gold-top: #b8862d;
+  --gold-dark: #8c6216;
+  --gold-light: #e5c377;
   --gold-btn: #c6a02e;
-  --gold-bg: #fbf3d5;
-  --gold-txt: #8c6704;
-  --dark-sec: #263238;
+  --gold-bg: #fcf6e3;
+  --gold-txt: #7d5905;
+  --dark-sec: #1e293b;
+  --dark-grad: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  --gold-grad: linear-gradient(135deg, #b8862d 0%, #d4a341 50%, #9e6f1c 100%);
   --grey-hdr: #e2e8f0;
   --sub-grey: #f1f5f9;
   --sub-lbl: #475569;
-  --bdr: #b8bec8;
+  --bdr: #cbd5e1;
   --dark-bdr: #334155;
   --ink: #0f172a;
-  --bg: #eef1f4;
+  --bg: #eef2f6;
   --card: #ffffff;
-  --err: #c53030;
+  --err: #dc2626;
+  --ok: #15803d;
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.1);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body {
@@ -29,98 +36,120 @@ body {
   font-family: "Noto Sans Arabic", "Cairo", "Tahoma", system-ui, -apple-system, sans-serif;
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.45;
 }
-main { max-width: 720px; margin: 0 auto; padding: 6px; }
+main { max-width: 740px; margin: 0 auto; padding: 8px; }
 
 .nav-bar {
   display: flex; align-items: center; justify-content: space-between;
-  background: #1a1d24; color: #fff; padding: 8px 10px; border-radius: 6px; margin-bottom: 6px;
+  background: var(--dark-grad); color: #fff; padding: 10px 14px; border-radius: 10px;
+  margin-bottom: 8px; box-shadow: var(--shadow-sm); border-bottom: 2px solid var(--gold-top);
 }
-.nav-bar .title { font-size: 13px; font-weight: 800; color: #f2c230; }
+.nav-bar .title { font-size: 14.5px; font-weight: 800; color: #f8d468; letter-spacing: 0.2px; }
 .nav-bar .role-tag {
-  background: var(--gold-top); color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 10.5px; margin-right: 6px;
+  background: rgba(184, 134, 45, 0.25); color: #fde68a; border: 1px solid rgba(253, 230, 138, 0.4);
+  padding: 2px 9px; border-radius: 20px; font-size: 10.5px; font-weight: 700; margin-right: 8px;
 }
-.nav-tabs { display: flex; gap: 4px; overflow-x: auto; margin-bottom: 6px; }
+.nav-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; }
 .nav-tabs button {
-  flex: 1; padding: 7px 8px; border: 1px solid var(--bdr); background: #fff; color: var(--ink);
-  font-family: inherit; font-weight: 700; font-size: 12px; border-radius: 5px; cursor: pointer; white-space: nowrap;
+  flex: 1; padding: 9px 10px; border: 1px solid var(--bdr); background: #fff; color: var(--ink);
+  font-family: inherit; font-weight: 800; font-size: 12px; border-radius: 8px; cursor: pointer;
+  white-space: nowrap; box-shadow: var(--shadow-sm); transition: all 0.18s ease;
 }
-.nav-tabs button.active { background: var(--gold-top); color: #fff; border-color: var(--gold-top); }
+.nav-tabs button.active {
+  background: var(--gold-grad); color: #fff; border-color: var(--gold-dark);
+  box-shadow: 0 3px 10px rgba(184, 134, 45, 0.3);
+}
 .btn-sm {
-  background: transparent; color: #fff; border: 1px solid #555; padding: 4px 9px;
-  border-radius: 4px; font-family: inherit; font-size: 11.5px; cursor: pointer;
+  background: rgba(255,255,255,0.08); color: #f8fafc; border: 1px solid rgba(255,255,255,0.25);
+  padding: 5px 11px; border-radius: 6px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
 }
+.btn-sm:hover { background: rgba(255,255,255,0.16); }
 
 .auth-card {
-  background: #fff; border: 1px solid var(--bdr); border-radius: 8px; padding: 14px; margin: 8px 0;
+  background: #fff; border: 1px solid var(--bdr); border-top: 3px solid var(--gold-top);
+  border-radius: 12px; padding: 16px; margin: 10px 0; box-shadow: var(--shadow-md);
 }
-.auth-card h3 { margin: 0 0 8px; font-size: 15px; color: var(--gold-txt); }
-.auth-card label { display: block; font-size: 11.5px; font-weight: 700; color: var(--sub-lbl); margin-top: 7px; }
+.auth-card h3 { margin: 0 0 10px; font-size: 15.5px; color: var(--gold-txt); font-weight: 800; }
+.auth-card label { display: block; font-size: 11.5px; font-weight: 800; color: var(--sub-lbl); margin-top: 9px; }
 .auth-card input, .auth-card select {
-  width: 100%; padding: 8px; border: 1px solid var(--bdr); border-radius: 5px; font-family: inherit; font-size: 13px; margin-top: 3px;
+  width: 100%; padding: 9px 10px; border: 1px solid var(--bdr); border-radius: 7px;
+  font-family: inherit; font-size: 13px; margin-top: 4px; background: #f8fafc; transition: border-color 0.15s;
+}
+.auth-card input:focus, .auth-card select:focus {
+  outline: none; border-color: var(--gold-top); background: #fff;
 }
 .btn-gold {
-  width: 100%; background: var(--gold-top); color: #fff; border: 0; padding: 10px;
-  border-radius: 6px; font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 10px;
+  width: 100%; background: var(--gold-grad); color: #fff; border: 0; padding: 11px;
+  border-radius: 8px; font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer;
+  margin-top: 12px; box-shadow: 0 4px 12px rgba(184, 134, 45, 0.32); transition: transform 0.12s;
 }
+.btn-gold:active { transform: scale(0.99); }
 .btn-dark {
-  width: 100%; background: #1a1d24; color: #fff; border: 0; padding: 9px;
-  border-radius: 6px; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 8px;
+  width: 100%; background: var(--dark-grad); color: #fff; border: 0; padding: 10px;
+  border-radius: 8px; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 9px;
 }
 .err-box {
-  background: #fff5f5; color: var(--err); border: 1px solid #feb2b2; padding: 7px 10px;
-  border-radius: 5px; font-size: 12px; font-weight: 700; margin-bottom: 8px;
+  background: #fef2f2; color: var(--err); border: 1px solid #fecaca; padding: 8px 12px;
+  border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 8px;
 }
 
 .sheet-wrap {
   background: var(--card);
-  border: 1.5px solid var(--dark-bdr);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  border: 2px solid var(--dark-bdr);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
   overflow: hidden;
 }
 .sheet-top-bar {
-  background: var(--gold-top);
+  background: var(--gold-grad);
   color: #fff;
   text-align: center;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
-  padding: 5px 8px;
+  padding: 8px 10px;
+  letter-spacing: 0.3px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
 }
 .sheet-sub-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--bdr);
-  background: #f8fafc;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1.5px solid var(--bdr);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
 }
-.inv-box { font-size: 11.5px; font-weight: 800; color: var(--ink); white-space: nowrap; }
-.inv-box span { color: var(--err); font-size: 14px; margin-right: 3px; }
+.inv-box {
+  font-size: 11.5px; font-weight: 800; color: var(--ink); white-space: nowrap;
+  background: #fff; border: 1px solid var(--bdr); padding: 4px 8px; border-radius: 6px;
+}
+.inv-box span { color: var(--err); font-size: 14px; margin-right: 4px; }
 .shop-title-box { text-align: center; flex: 1; }
-.shop-title-main { font-size: 13px; font-weight: 800; color: var(--ink); }
+.shop-title-main { font-size: 13.5px; font-weight: 800; color: var(--ink); }
 .shop-title-sub { font-size: 10.5px; font-weight: 700; color: var(--sub-lbl); }
 .print-btn {
-  background: var(--gold-btn);
-  color: #fff;
-  border: 1px solid #9a7409;
-  padding: 4px 10px;
+  background: var(--dark-grad);
+  color: #fde68a;
+  border: 1px solid var(--gold-top);
+  padding: 5px 11px;
   font-family: inherit;
   font-size: 11px;
   font-weight: 800;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .sec-hdr {
-  background: var(--dark-sec);
-  color: #fff;
+  background: var(--dark-grad);
+  color: #f8fafc;
   font-size: 11.5px;
   font-weight: 800;
-  padding: 4px 8px;
+  padding: 5px 8px;
   text-align: center;
+  border-top: 1px solid var(--gold-top);
+  border-bottom: 1px solid var(--dark-bdr);
 }
 
 .tbl {
@@ -140,7 +169,7 @@ main { max-width: 720px; margin: 0 auto; padding: 6px; }
   overflow-wrap: normal;
 }
 .grey-cell {
-  background: var(--grey-hdr);
+  background: linear-gradient(180deg, #eef2f6 0%, #e2e8f0 100%);
   color: var(--ink);
   font-size: 9.5px;
   font-weight: 800;
@@ -160,64 +189,78 @@ main { max-width: 720px; margin: 0 auto; padding: 6px; }
   font-size: 11px;
   font-weight: 800;
   color: var(--ink);
-  padding: 3px 2px;
+  padding: 4px 2px;
   outline: none;
   min-width: 0;
+  transition: background-color 0.15s;
 }
-.cell-inp:focus { background: #fffdf2; }
+.cell-inp:focus { background: var(--gold-bg); }
 
 .qty-compact-box {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 2px 4px;
+  gap: 6px;
+  padding: 3px 6px;
 }
 .qty-compact-inp {
-  width: 44px;
-  border: 1px solid var(--bdr);
-  border-radius: 4px;
-  background: #fff;
+  width: 48px;
+  border: 1.5px solid var(--gold-top);
+  border-radius: 6px;
+  background: #fffdf7;
   text-align: center;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 800;
   color: var(--ink);
-  padding: 2px 3px;
+  padding: 3px 4px;
   outline: none;
 }
 
+.dash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dash-box { background: var(--gold-bg); border: 1px solid var(--gold-btn); border-radius: 8px; padding: 8px; text-align: center; font-weight: 800; }
+.dash-box b { display: block; font-size: 20px; color: var(--gold-txt); }
+.pc-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 2px; border-top: 1px dashed var(--bdr); font-size: 11.5px; }
+.pc-row.hl { background: var(--gold-bg); }
+.btn-sm.dk { background: var(--dark-grad); color: #fde68a; }
+#pa { display: none; }
+.pg { page-break-after: always; padding: 8px; }
+@media print { body.printing #app { display: none !important; } body.printing #pa { display: block; direction: rtl; } }
 .chk-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
   border: 1.5px solid var(--dark-bdr);
   background: #fff;
   color: var(--dark-bdr);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
-  border-radius: 2px;
+  border-radius: 4px;
   cursor: pointer;
   user-select: none;
   flex-shrink: 0;
+  transition: all 0.12s;
 }
 .chk-btn.on {
-  background: var(--gold-bg);
-  border-color: #9a7409;
-  color: #9a7409;
+  background: var(--gold-grad);
+  border-color: var(--gold-dark);
+  color: #fff;
 }
 .opt-cell {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 2px 3px;
+  gap: 4px;
+  padding: 3px 3px;
   cursor: pointer;
   font-size: 10px;
   font-weight: 800;
   white-space: nowrap;
+}
+.opt-cell:hover, .zip-row:hover, .shape-4-item:hover, .side-3-item:hover, .cuff-top-item:hover, .cuff-shape-item:hover {
+  background-color: #fffdf5;
 }
 
 .row-15-17 {
@@ -254,7 +297,7 @@ main { max-width: 720px; margin: 0 auto; padding: 6px; }
 .shape-4-item {
   border-left: 1px solid var(--bdr);
   border-bottom: 1px solid var(--bdr);
-  padding: 4px 2px;
+  padding: 5px 2px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -272,7 +315,7 @@ main { max-width: 720px; margin: 0 auto; padding: 6px; }
 .side-3-item {
   border-left: 1px solid var(--bdr);
   border-bottom: 1px solid var(--bdr);
-  padding: 4px 2px;
+  padding: 5px 2px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -289,11 +332,11 @@ main { max-width: 720px; margin: 0 auto; padding: 6px; }
 .cuff-top-item {
   border-left: 1px solid var(--bdr);
   border-bottom: 1px solid var(--bdr);
-  padding: 4px 3px;
+  padding: 5px 3px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
   font-size: 9.5px;
   font-weight: 800;
   cursor: pointer;
@@ -307,11 +350,11 @@ main { max-width: 720px; margin: 0 auto; padding: 6px; }
 }
 .cuff-shape-item {
   border-left: 1px solid var(--bdr);
-  padding: 4px 2px;
+  padding: 5px 2px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   cursor: pointer;
   font-size: 9px;
   font-weight: 800;
@@ -320,26 +363,30 @@ main { max-width: 720px; margin: 0 auto; padding: 6px; }
 .cuff-shape-item:last-child { border-left: 0; }
 
 .sheet-footer {
-  background: var(--dark-sec);
-  color: #fff;
+  background: var(--dark-grad);
+  color: #fde68a;
   text-align: center;
   font-size: 10.5px;
   font-weight: 700;
-  padding: 5px 8px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--gold-top);
 }
 
 .inv-card {
   background: #fff; border: 1px solid var(--bdr); border-right: 4px solid var(--gold-top);
-  border-radius: 6px; padding: 10px; margin-bottom: 8px;
+  border-radius: 10px; padding: 12px; margin-bottom: 9px; box-shadow: var(--shadow-sm);
 }
 .inv-card-top { display: flex; justify-content: space-between; align-items: center; }
-.badge-stage { background: var(--gold-bg); color: var(--gold-txt); border: 1px solid var(--gold-btn); padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 800; }
+.badge-stage {
+  background: var(--gold-bg); color: var(--gold-txt); border: 1px solid var(--gold-btn);
+  padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 800;
+}
 
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; }
   main { max-width: 100%; padding: 0; }
-  .sheet-wrap { border: 1.5px solid #000; box-shadow: none; }
+  .sheet-wrap { border: 1.5px solid #000; border-radius: 0; box-shadow: none; }
 }
 </style>
 </head>
@@ -349,7 +396,7 @@ main { max-width: 720px; margin: 0 auto; padding: 6px; }
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, query, orderBy, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, collection, query, orderBy, limit, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyA62nNKgadzolXp2oQD86n2NQPxDnC5m8o",
@@ -359,7 +406,7 @@ const app = initializeApp({
   messagingSenderId: "90012770575",
   appId: "1:90012770575:web:0e745334345db570aede7a"
 });
-const auth = getAuth(app), db = getFirestore(app);
+const auth = getAuth(app), db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
 
 const ROLES = {
   owner: "المدير الرئيسي",
@@ -369,7 +416,8 @@ const ROLES = {
   piece: "قصاص قطع",
   tailor: "خياط",
   button: "مزرر",
-  iron: "كاوية"
+  iron: "كاوية",
+  sticker: "مسؤول ملصقات"
 };
 const JOIN_ROLES = Object.keys(ROLES).filter(r => r !== "owner");
 const STAGES = ["جديد", "قص", "خياطة", "تزرير", "كوي", "جاهز", "مسلّم"];
@@ -397,13 +445,13 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({
 let S = {
   user: null, shopId: null, shop: null, me: null, pendingShopSetup: false,
   tab: "sheet", invoices: [], members: [], fabrics: [...DEFAULT_FABRICS],
-  msg: "", form: freshForm()
+  msg: "", q: "", logs: [], sysShops: null, scanned: null, form: freshForm()
 };
 let unsub = [];
 
 function freshForm() {
   return {
-    invNum: 1,
+    invNum: 1, total: "", deliveryDate: "", familyName: "", tailorUid: "",
     customerName: "", phone: "", fabricName: "", catalogNum: "",
     dueDate: "2027 /   /  ", paid: "", remaining: "", deliveryNote: "",
     tailorType: "", qty: "",
@@ -435,10 +483,29 @@ const fail = e => {
   go();
 };
 
+
+const SYS_EMAIL = "ضع-بريد-مالك-النظام@gmail.com"; // غيّره إلى بريدك
+const FAM_MIN = 3, OFFLINE_MS = 3 * 864e5;
+const DEV = localStorage.devId || (localStorage.devId = Math.random().toString(36).slice(2) + Date.now().toString(36));
+const PERM = { inv: "الفواتير", money: "المالية", dash: "المتابعة", rep: "التقارير", rule: "القواعد", mem: "الطاقم" };
+const DEPT = { "قص": "القصاص", "خياطة": "الخياط", "تزرير": "المزرر", "كوي": "الكاوية", "جاهز": "المباشر" };
+const isSys = () => S.user?.email === SYS_EMAIL;
+const can = p => S.me?.role === "owner" || (S.me?.role === "supervisor" && ((S.me.perms ?? ["all"]).includes("all") || S.me.perms.includes(p)));
+const canMoney = () => S.me?.role === "direct" || can("money");
+const myName = () => S.me?.name || S.user?.email || "";
+const tailors = () => S.members.filter(m => m.role === "tailor" && m.approved && !m.disabled);
+const mName = uid => { const m = S.members.find(x => x.id === uid); return m ? (m.name || m.email || "") : ""; };
+const ymd = (d = 0) => new Date(Date.now() + d * 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const hash = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 1000003; return String(h); };
+const pcs = i => i.pieces || [{ code: "P" + (i.invNum || 0) + "-1", stage: i.stage }];
+const lockedOffline = () => !navigator.onLine && Date.now() - (+localStorage.lastOn || Date.now()) > OFFLINE_MS;
+const mark = () => { if (navigator.onLine) localStorage.lastOn = Date.now(); };
+mark(); setInterval(mark, 6e4); addEventListener("online", () => { mark(); go(); }); addEventListener("offline", go);
+
 onAuthStateChanged(auth, async u => {
   unsub.forEach(f => { try { f(); } catch (_) {} });
   unsub = [];
-  S = { ...S, user: u, shopId: null, shop: null, me: null, pendingShopSetup: false, invoices: [], members: [], tab: "sheet", msg: "" };
+  S = { ...S, user: u, shopId: null, shop: null, me: null, pendingShopSetup: false, invoices: [], members: [], logs: [], sysShops: null, scanned: null, tab: "sheet", msg: "" };
   if (!u) return go();
   try {
     const us = await getDoc(doc(db, "users", u.uid));
@@ -458,8 +525,10 @@ async function openShop(id) {
   S.shopId = id;
   const sh = await getDoc(doc(db, "shops", id));
   S.shop = sh.exists() ? sh.data() : null;
+  unsub.push(onSnapshot(doc(db, "shops", id), d => { S.shop = d.data() || S.shop; go(); }, fail));
   unsub.push(onSnapshot(doc(db, "shops", id, "members", S.user.uid), d => {
     S.me = d.data() || null;
+    if (S.me?.approved && !S.me.deviceId && !["owner", "supervisor"].includes(S.me.role)) updateDoc(d.ref, { deviceId: DEV }).catch(fail);
     if (S.me?.approved && !unsub.inv) startData();
     go();
   }, fail));
@@ -473,6 +542,7 @@ function startData() {
     S.form.invNum = maxInv + 1;
     go();
   }, fail));
+  if (can("rep")) unsub.push(onSnapshot(query(collection(db, "shops", S.shopId, "logs"), orderBy("at", "desc"), limit(300)), s => { S.logs = s.docs.map(d => d.data()); go(); }, fail));
   if (["owner", "supervisor"].includes(S.me.role)) {
     unsub.push(onSnapshot(collection(db, "shops", S.shopId, "members"), s => {
       S.members = s.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -552,7 +622,7 @@ function makeQrSvgMatrix(text) {
     <rect x="${ox + 1}" y="${oy + 1}" width="5" height="5" fill="#ffffff"/>
     <rect x="${ox + 2}" y="${oy + 2}" width="3" height="3" fill="#0f172a"/>
   `;
-  return `<svg width="150" height="150" viewBox="0 0 ${n} ${n}" style="border:2px solid var(--gold-top);border-radius:8px;padding:6px;background:#fff">
+  return `<svg width="150" height="150" viewBox="0 0 ${n} ${n}" style="border:2px solid var(--gold-top);border-radius:10px;padding:6px;background:#fff">
     <rect x="0" y="0" width="${n}" height="${n}" fill="#ffffff"/>
     ${finder(0, 0)}${finder(n - 7, 0)}${finder(0, n - 7)}
     ${cells.join("")}
@@ -581,6 +651,7 @@ function render() {
     return;
   }
 
+  if (isSys() && S.tab === "sys" && !(S.shopId && S.me?.approved)) { app$.innerHTML = topNav() + errHtml + viewSys(); bindNav(); bindSys(); return; }
   if (!S.shopId || !S.me) {
     app$.innerHTML = topNav() + `
       ${errHtml}
@@ -599,8 +670,10 @@ function render() {
         <label>اختر وظيفتك</label>
         <select id="rl">${JOIN_ROLES.map(r => `<option value="${r}">${ROLES[r]}</option>`).join("")}</select>
         <button class="btn-dark" id="jn">إرسال طلب الانضمام</button>
-      </div>`;
+      </div>
+      ${isSys() ? `<button class="btn-dark" id="gosys">لوحة مالك النظام</button>` : ""}`;
     bindNav();
+    $("#gosys") && ($("#gosys").onclick = () => { S.tab = "sys"; go(); });
     $("#mk").onclick = async () => {
       const name = $("#sn").value.trim();
       const phone = $("#sp").value.trim();
@@ -608,7 +681,7 @@ function render() {
       const id = Math.random().toString(36).slice(2, 8).toUpperCase();
       const uid = S.user.uid;
       const b = writeBatch(db);
-      b.set(doc(db, "shops", id), { name, phone, ownerUid: uid, createdAt: serverTimestamp() });
+      b.set(doc(db, "shops", id), { name, phone, ownerUid: uid, status: "pending", createdAt: serverTimestamp() });
       b.set(doc(db, "shops", id, "members", uid), {
         role: "owner",
         approved: true,
@@ -657,25 +730,18 @@ function render() {
     return;
   }
 
+  const g = gate();
+  if (g) { app$.innerHTML = topNav() + `<div class="auth-card"><h3>${g}</h3>${licForm()}</div>`; bindNav(); bindLic(); return; }
   const r = S.me.role;
-  const canSheet = ["owner", "supervisor", "direct"].includes(r);
-  const isAdm = ["owner", "supervisor"].includes(r);
-  if (!canSheet && S.tab === "sheet") S.tab = "list";
-
-  app$.innerHTML = topNav() + `
-    <div class="nav-tabs no-print">
-      ${canSheet ? `<button data-tab="sheet" class="${S.tab === "sheet" ? "active" : ""}">فاتورة التفصيل</button>` : ""}
-      <button data-tab="list" class="${S.tab === "list" ? "active" : ""}">سجل الفواتير (${S.invoices.length})</button>
-      ${isAdm ? `<button data-tab="members" class="${S.tab === "members" ? "active" : ""}">المشرفين والطاقم</button>` : ""}
-    </div>
-    ${errHtml}
-    ${S.tab === "sheet" ? renderExcelSheet() : S.tab === "members" ? renderMembers() : renderInvoices()}
-  `;
+  const canSheet = r === "direct" || can("inv");
+  const TABS = [["sheet", "فاتورة التفصيل", canSheet], ["scan", "مسح باركود", 1], ["list", "الفواتير والبحث (" + S.invoices.length + ")", 1],
+    ["dash", "لوحة المتابعة", r === "direct" || can("dash")], ["fam", "الأسر", r === "direct" || can("inv")], ["rep", "التقارير", can("rep")],
+    ["rules", "قواعد الأقمشة", can("rule")], ["members", "الطاقم", can("mem")], ["sys", "مالك النظام", isSys()]].filter(t => t[2]);
+  if (!TABS.some(t => t[0] === S.tab)) S.tab = "list";
+  app$.innerHTML = topNav() + `<div class="nav-tabs no-print">${TABS.map(t => `<button data-tab="${t[0]}" class="${S.tab === t[0] ? "active" : ""}">${t[1]}</button>`).join("")}</div>${errHtml}${alertsHtml()}${VIEWS[S.tab]()}`;
   bindNav();
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.msg = ""; go(); });
-  if (S.tab === "sheet") bindExcelSheet();
-  if (S.tab === "members") bindMembers();
-  if (S.tab === "list") bindInvoices();
+  BINDS[S.tab]();
 }
 
 function topNav() {
@@ -694,7 +760,7 @@ function bindNav() {
 
 function renderExcelSheet() {
   const f = S.form;
-  const chk = on => `<span class="chk-btn ${on ? "on" : ""}">${on ? "☑" : "☐"}</span>`;
+  const chk = on => `<span class="chk-btn ${on ? "on" : ""}">${on ? "✓" : ""}</span>`;
   const shopName = S.shop?.name || "";
 
   return `
@@ -741,12 +807,24 @@ function renderExcelSheet() {
         <td colspan="3"><input class="cell-inp" data-f="deliveryNote" value="${esc(f.deliveryNote)}" placeholder="ملاحظة الاستلام"></td>
       </tr>
       <tr>
+        <td colspan="3" class="grey-cell">المبلغ الإجمالي</td>
+        <td colspan="3" class="grey-cell">تاريخ التسليم</td>
+        <td colspan="3" class="grey-cell">اسم الأسرة (اختياري)</td>
+        <td colspan="3" class="grey-cell">الخياط المسؤول</td>
+      </tr>
+      <tr>
+        <td colspan="3"><input class="cell-inp" data-f="total" type="number" inputmode="decimal" value="${esc(f.total)}" placeholder="0"></td>
+        <td colspan="3"><input class="cell-inp" data-f="deliveryDate" type="date" dir="ltr" value="${esc(f.deliveryDate)}"></td>
+        <td colspan="3"><input class="cell-inp" data-f="familyName" value="${esc(f.familyName)}" placeholder="تلقائي عند ${FAM_MIN}+ قطع"></td>
+        <td colspan="3"><select class="cell-inp" id="sel_tailor" data-f="tailorUid"><option value="">—</option>${tailors().map(m => `<option value="${m.id}" ${f.tailorUid === m.id ? "selected" : ""}>${esc(m.name || m.email)}</option>`).join("")}</select></td>
+      </tr>
+      <tr>
         <td colspan="2" rowspan="2" class="grey-cell" style="font-size:10.5px">نوع التفصيل</td>
         <td colspan="2"><div class="opt-cell" data-style="سعودي">${chk(f.tailorType === "سعودي")}<span>سعودي</span></div></td>
         <td colspan="2"><div class="opt-cell" data-style="اماراتي">${chk(f.tailorType === "اماراتي")}<span>اماراتي</span></div></td>
         <td colspan="6" rowspan="2">
           <div class="qty-compact-box">
-            <span class="grey-cell" style="padding:2px 6px;border-radius:3px">العدد</span>
+            <span class="grey-cell" style="padding:3px 8px;border-radius:4px">العدد</span>
             <input class="qty-compact-inp" data-f="qty" type="number" inputmode="numeric" value="${esc(f.qty)}" placeholder="1">
           </div>
         </td>
@@ -939,6 +1017,15 @@ function bindExcelSheet() {
     inp.oninput = () => {
       const k = inp.dataset.f;
       S.form[k] = inp.value;
+      if ((k === "total" || k === "paid") && S.form.total !== "") {
+        const rem = (parseFloat(S.form.total) || 0) - (parseFloat(S.form.paid) || 0);
+        S.form.remaining = String(rem);
+        const e = $('[data-f="remaining"]'); if (e) e.value = rem;
+      }
+      if (k === "fabricName") {
+        const t = S.shop?.fabricRules?.[inp.value.trim()];
+        if (t) { S.form.tailorUid = t; const e = $("#sel_tailor"); if (e) e.value = t; }
+      }
       if (k === "fabricName") {
         const hit = S.fabrics.find(x => x.name.trim() === inp.value.trim());
         if (hit && $("#inp_cat")) {
@@ -982,12 +1069,15 @@ function bindExcelSheet() {
       return go();
     }
     try {
-      await addDoc(collection(db, "shops", S.shopId, "invoices"), {
-        ...S.form,
-        stage: "قص",
-        createdBy: S.user.uid,
-        createdAt: serverTimestamp()
-      });
+      if (lockedOffline()) throw new Error("تجاوزت مدة العمل دون اتصال (3 أيام). اتصل بالإنترنت");
+      const n = Math.max(1, parseInt(S.form.qty) || 1);
+      const fam = S.form.familyName.trim() || (n >= FAM_MIN ? S.form.customerName.trim() + " (أسرة)" : "");
+      addDoc(collection(db, "shops", S.shopId, "invoices"), {
+        ...S.form, familyName: fam, famCode: fam ? "F" + hash(fam) : "",
+        custCode: "C" + S.form.phone.replace(/\D/g, ""),
+        pieces: Array.from({ length: n }, (_, i) => ({ code: "P" + S.form.invNum + "-" + (i + 1), stage: "قص" })),
+        stage: "قص", createdBy: S.user.uid, createdByName: myName(), createdAt: serverTimestamp()
+      }).catch(fail);
       if (S.form.fabricName.trim() && S.form.catalogNum.trim()) {
         if (!S.fabrics.some(x => x.name === S.form.fabricName.trim())) {
           S.fabrics.push({ name: S.form.fabricName.trim(), cat: S.form.catalogNum.trim() });
@@ -1003,76 +1093,227 @@ function bindExcelSheet() {
   };
 }
 
-function renderInvoices() {
-  const r = S.me.role;
-  const workerStage = WORKER_STAGE[r];
-  const canSeeMoney = ["owner", "supervisor", "direct"].includes(r);
-  const rows = S.invoices.filter(i => !workerStage || i.stage === workerStage);
-
-  if (!rows.length) {
-    return `<div class="auth-card"><p>${workerStage ? `لا توجد فواتير في مرحلة «${workerStage}» حالياً.` : "لا توجد فواتير مسجلة بعد."}</p></div>`;
+const C39 = {"0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw","5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn","C":"wnwnnwnnn","F":"nnwnwwnnn","P":"nnwnwnnwn","-":"nwnnnnwnw","*":"nwnnwnwnn"};
+function barcode(t) {
+  let x = 0, o = "";
+  for (const ch of "*" + t + "*") {
+    const p = C39[ch]; if (!p) continue;
+    for (let i = 0; i < 9; i++) { const w = p[i] === "w" ? 3 : 1; if (i % 2 === 0) o += `<rect x="${x}" y="0" width="${w}" height="40"/>`; x += w; }
+    x += 1;
   }
-
-  return rows.map(inv => {
-    const nextStage = STAGES[STAGES.indexOf(inv.stage) + 1];
-    const canAdvance = nextStage && (workerStage === inv.stage || ["owner", "supervisor"].includes(r) || (r === "direct" && inv.stage === "جاهز"));
-    return `<div class="inv-card">
-      <div class="inv-card-top">
-        <div><b>#${esc(inv.invNum || "-")} — ${esc(inv.customerName)}</b></div>
-        <span class="badge-stage">${esc(inv.stage)}</span>
-      </div>
-      <div style="font-size:11.5px;color:var(--sub-lbl);margin-top:4px">
-        ${esc(inv.fabricName || "")} ${inv.catalogNum ? `• كتلوج: ${esc(inv.catalogNum)}` : ""} • ${esc(inv.tailorType || "")} ${inv.qty ? `• العدد: ${esc(inv.qty)}` : ""} ${inv.dueDate ? `• استلام: ${esc(inv.dueDate)}` : ""}
-      </div>
-      ${canSeeMoney ? `<div style="font-size:11.5px;margin-top:4px">المدفوع: <b>${esc(inv.paid || 0)}</b> | المتبقي: <b style="color:var(--err)">${esc(inv.remaining || 0)}</b></div>` : ""}
-      <div style="font-size:11.5px;margin-top:4px">
-        الطول: <b>${esc(inv.len || "-")}</b> | الكتف: <b>${esc(inv.shoulder || "-")}</b> | اليد: <b>${esc(inv.hand || "-")}</b> | الصدر: <b>${esc(inv.chest || "-")}</b> | الرقبة: <b>${esc(inv.neck || "-")}</b>
-      </div>
-      ${(inv.snapCatalogNum || inv.snapNum) ? `<div style="font-size:11.5px;margin-top:3px">كتلوج الكبس: <b>${esc(inv.snapCatalogNum || "-")}</b> | رقم الكبس: <b>${esc(inv.snapNum || "-")}</b></div>` : ""}
-      ${canAdvance ? `<button class="btn-gold" style="padding:7px;font-size:12.5px;margin-top:8px" data-adv="${inv.id}" data-to="${nextStage}">إنهاء المرحلة ونقل إلى «${nextStage}»</button>` : ""}
-    </div>`;
-  }).join("");
+  return `<svg viewBox="0 0 ${x} 40" width="${Math.min(Math.round(x * 1.6), 200)}" height="40" preserveAspectRatio="none" style="display:block;margin:2px auto" fill="#000">${o}</svg>`;
 }
 
+const LBL = {tailorType:"نوع التفصيل",qty:"العدد",fabricName:"القماش",catalogNum:"الكتلوج",len:"الطول",shoulder:"الكتف",hand:"طول اليد",chest:"صدر",waist:"وسط",neck:"الرقبة",cuff:"الكبك",mufsal:"مفصل",doorWidth:"وسع الدور",doorHem:"كفة الدور",measureNote:"ملاحظة مقاس",zipperHidden:"سحاب مخفي",zipperVisible:"سحاب باين",pocketHidden:"جبزور مخفي",pocketVisible:"جبزور بائن",pocketFrame:"جبزور برواز",pocketNotes:"ملاحظات الجيوب",jabzoorNote:"ملاحظة الجبزور",pocketNote:"ملاحظة جيب",sewingDoubleJeans:"دبل جينز",sewingMabroom:"مبروم",topPocketShape:"شكل الجيب العلوي",sideChoice:"الجيب الجانبي",sideShape:"شكل الجانبي",snapCatalogNum:"كتلوج الكبس",snapNum:"رقم الكبس",buttonsChk:"أزرار",tarkeeba1:"1 تركيبة",collarFlapNormal:"قلاب عادي",collarFlapFrench:"قلاب فرنسي",collarFlapRound:"قلاب مدور",collarPlain:"رقبة سادة",collarChinese:"رقبة صيني",collarNeck:"رقبة",handJabzoor:"جبزور يد",cuffStuffed:"كبك حشوه",cuffPlain:"كبك سادة",halfSleeve:"نص كم",cuffFabric:"كبك قماش",cuffShape:"شكل الكبك",deliveryNote:"ملاحظة الاستلام"};
+const detailsHtml = inv => `<table class="tbl" style="margin-top:6px">` + Object.entries(LBL).filter(([k]) => inv[k] !== "" && inv[k] !== false && inv[k] != null)
+  .map(([k, l]) => `<tr><td class="grey-cell" style="width:40%">${l}</td><td>${inv[k] === true ? "✓" : esc(inv[k])}</td></tr>`).join("") + `</table>`;
+
+const head = inv => `<h2 style="text-align:center">${esc(S.shop?.name || "")}</h2><div>فاتورة رقم: <b>${esc(inv.invNum)}</b> — العميل: <b>${esc(inv.customerName)}</b>${canMoney() ? ` — هاتف: <span dir="ltr">${esc(inv.phone)}</span>` : ""}</div>`;
+const finHtml = inv => `<div class="pg">${head(inv)}<table class="tbl" style="margin-top:8px">${[["القماش", inv.fabricName], ["الكتلوج", inv.catalogNum], ["نوع التفصيل", inv.tailorType], ["الكمية", inv.qty || pcs(inv).length], ["تاريخ التسليم", inv.deliveryDate], ["المبلغ الإجمالي", inv.total], ["المدفوع", inv.paid], ["المتبقي", inv.remaining]].map(([a, b]) => `<tr><td class="grey-cell">${a}</td><td>${esc(b || "")}</td></tr>`).join("")}</table></div>`;
+const prodHtml = inv => pcs(inv).map(p => `<div class="pg">${head(inv)}<div style="margin:6px 0">القطعة: <b dir="ltr">${esc(p.code)}</b>${barcode(p.code)}الخياط: ${esc(mName(inv.tailorUid))} — التسليم: ${esc(inv.deliveryDate || "")}</div>${detailsHtml(inv)}</div>`).join("");
+const lblHtml = inv => [...pcs(inv).map(p => [p.code, inv.customerName]), inv.custCode && [inv.custCode, "باركود العميل: " + inv.customerName], inv.famCode && [inv.famCode, "باركود الأسرة: " + inv.familyName]].filter(Boolean)
+  .map(([c, n]) => `<div style="display:inline-block;border:1px dashed #000;padding:6px;margin:4px;text-align:center">${barcode(c)}<div dir="ltr"><b>${esc(c)}</b></div><div>${esc(n)}</div></div>`).join("");
+const backupHtml = () => S.invoices.map(i => finHtml(i) + prodHtml(i)).join("");
+function printDoc(html) {
+  let pa = $("#pa"); if (!pa) { pa = document.createElement("div"); pa.id = "pa"; document.body.appendChild(pa); }
+  pa.innerHTML = html; document.body.classList.add("printing");
+  window.onafterprint = () => document.body.classList.remove("printing");
+  setTimeout(() => window.print(), 80);
+}
+
+function gate() {
+  const sh = S.shop || {};
+  if (S.me.disabled) return "تم تعطيل حسابك من قبل المشرف";
+  if (S.me.deviceId && S.me.deviceId !== DEV) return "حسابك مرتبط بجهاز آخر. اطلب من المشرف إلغاء ربط الجهاز القديم";
+  if (lockedOffline()) return "تجاوزت مدة العمل دون اتصال (3 أيام). اتصل بالإنترنت للمزامنة والتحقق — بياناتك محفوظة";
+  if (sh.status === "pending") return "المحل بانتظار موافقة مالك النظام";
+  if (sh.status === "approved") return "تمت الموافقة على المحل — يُدخل المدير الرئيسي رمز التفعيل";
+  if (sh.status === "suspended") return "ترخيص المحل موقوف. تواصل مع مالك النظام";
+  if (sh.expires && sh.expires < Date.now()) return "انتهى الاشتراك السنوي للمحل. يلزم التجديد";
+  return "";
+}
+function licForm() {
+  return S.shop?.status === "approved" && S.me.role === "owner"
+    ? `<label>رمز التفعيل (16 خانة)</label><input id="lic" dir="ltr" placeholder="A7K9-M2PX-8B4Q-L6TZ"><button class="btn-gold" id="lic_ok">تفعيل</button>` : "";
+}
+function bindLic() {
+  const b = $("#lic_ok"); if (!b) return;
+  b.onclick = () => {
+    if ($("#lic").value.trim().toUpperCase() !== S.shop.licenseCode) { S.msg = "رمز التفعيل غير صحيح"; return go(); }
+    updateDoc(doc(db, "shops", S.shopId), { status: "active" }).catch(fail);
+  };
+}
+
+const stuck = i => [...new Set(pcs(i).filter(p => p.stage !== "مسلّم").map(p => p.stage))].map(s => s + " — " + DEPT[s] + (s === "خياطة" && i.tailorUid ? " " + mName(i.tailorUid) : "")).join("، ");
+function alertsHtml() {
+  if (!(S.me.role === "direct" || can("dash"))) return "";
+  const t = ymd(), tm = ymd(1), open = S.invoices.filter(i => i.deliveryDate && i.stage !== "مسلّم");
+  const line = (h, a, bg) => a.length ? `<div class="err-box no-print" style="background:${bg}">${h}: ${a.map(i => "#" + esc(i.invNum) + " " + esc(i.customerName) + " (" + esc(stuck(i)) + ")").join("، ")}</div>` : "";
+  return line("⏰ تسليم غداً", open.filter(i => i.deliveryDate === tm), "#fffbeb") + line("📦 تسليم اليوم", open.filter(i => i.deliveryDate === t), "#eff6ff") + line("⚠️ متأخرة عن موعدها", open.filter(i => i.deliveryDate < t), "#fef2f2");
+}
+
+const addLog = (inv, code, from, to, res) => addDoc(collection(db, "shops", S.shopId, "logs"), { invId: inv.id, invNum: inv.invNum || "", code, from, to, res, by: S.user.uid, byName: myName(), at: serverTimestamp() }).catch(() => {});
+function advance(invId, code) {
+  if (lockedOffline()) return fail(new Error("انتهت مدة العمل دون اتصال"));
+  const inv = S.invoices.find(i => i.id === invId); if (!inv) return;
+  const P = pcs(inv).map(p => ({ ...p })), p = P.find(x => x.code === code);
+  const next = STAGES[STAGES.indexOf(p.stage) + 1]; if (!next) return;
+  const from = p.stage; p.stage = next;
+  const low = Math.min(...P.map(x => STAGES.indexOf(x.stage)));
+  updateDoc(doc(db, "shops", S.shopId, "invoices", invId), { pieces: P, stage: STAGES[low], stageBy: S.user.uid }).catch(fail);
+  addLog(inv, code, from, next, "ok");
+}
+function scanHandle(code) {
+  code = code.trim().toUpperCase();
+  const inv = S.invoices.find(i => pcs(i).some(p => p.code === code));
+  if (!inv) { S.q = code; S.tab = "list"; return go(); }
+  const p = pcs(inv).find(x => x.code === code), ws = WORKER_STAGE[S.me.role];
+  S.msg = "";
+  if (ws && STAGES.indexOf(p.stage) > STAGES.indexOf(ws)) { addLog(inv, code, ws, "", "dup"); S.msg = "⚠️ تنبيه: مرحلة «" + ws + "» أُنجزت لهذه القطعة سابقاً (تكرار)"; }
+  else if (ws && p.stage !== ws) { addLog(inv, code, ws, "", "deny"); S.msg = "⛔ القطعة لم تصل إلى مرحلتك (المرحلة الحالية: " + p.stage + ")"; }
+  S.scanned = { id: inv.id, code }; go();
+}
+async function openCam() {
+  if (!("BarcodeDetector" in window)) { S.msg = "المتصفح لا يدعم المسح بالكاميرا، اكتب الرمز يدوياً أو استخدم قارئ باركود"; return go(); }
+  const v = $("#cam"); v.style.display = "block";
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    v.srcObject = st; await v.play();
+    const det = new BarcodeDetector({ formats: ["code_39", "qr_code"] }), stop = () => st.getTracks().forEach(t => t.stop());
+    const tick = async () => { if (!v.isConnected) return stop(); const r = await det.detect(v).catch(() => []); if (r[0]) { stop(); return scanHandle(r[0].rawValue); } requestAnimationFrame(tick); };
+    tick();
+  } catch (e) { fail(e); }
+}
+
+const invLine = i => `<div style="padding:5px 0;border-top:1px solid var(--bdr)"><b>#${esc(i.invNum)} ${esc(i.customerName)}</b>${canMoney() ? ` <span dir="ltr">${esc(i.phone)}</span>` : ""} • تسليم: ${esc(i.deliveryDate || "-")} • قطع: ${pcs(i).length} • ${pcs(i).map(p => esc(p.code) + ": " + esc(p.stage)).join(" | ")}</div>`;
+
+function invCard(inv) {
+  const r = S.me.role, hl = S.scanned?.code, pb = (k, t) => `<button class="btn-sm dk" data-pr="${k}|${inv.id}">${t}</button>`;
+  return `<div class="inv-card">
+    <div class="inv-card-top"><b>#${esc(inv.invNum || "-")} — ${esc(inv.customerName)}</b><span class="badge-stage">${esc(inv.stage)}</span></div>
+    <div style="font-size:11.5px;color:var(--sub-lbl);margin-top:4px">${esc(inv.fabricName || "")} ${inv.catalogNum ? "• كتلوج: " + esc(inv.catalogNum) : ""} • ${esc(inv.tailorType || "")} • تسليم: ${esc(inv.deliveryDate || "-")} ${inv.familyName ? "• أسرة: " + esc(inv.familyName) : ""} ${inv.tailorUid ? "• الخياط: " + esc(mName(inv.tailorUid)) : ""}</div>
+    ${canMoney() ? `<div style="font-size:11.5px;margin-top:4px">الإجمالي: <b>${esc(inv.total || 0)}</b> | المدفوع: <b>${esc(inv.paid || 0)}</b> | المتبقي: <b style="color:var(--err)">${esc(inv.remaining || 0)}</b> | <span dir="ltr">${esc(inv.phone || "")}</span></div>` : ""}
+    ${pcs(inv).map(p => { const nx = STAGES[STAGES.indexOf(p.stage) + 1]; const ok = nx && (WORKER_STAGE[r] === p.stage || ["owner", "supervisor"].includes(r) || (r === "direct" && p.stage === "جاهز"));
+      return `<div class="pc-row ${p.code === hl ? "hl" : ""}"><b dir="ltr">${esc(p.code)}</b><span class="badge-stage">${esc(p.stage)}</span>${ok ? `<button class="btn-sm dk no-print" data-adv="${inv.id}|${esc(p.code)}">إنهاء ← ${nx}</button>` : ""}</div>`; }).join("")}
+    <div class="no-print" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">${canMoney() ? pb("fin", "🧾 فاتورة مالية") : ""}${pb("prod", "📋 ورقة إنتاج")}${(r === "sticker" || ["owner", "supervisor", "direct"].includes(r)) ? pb("lbl", "🏷️ ملصقات") : ""}</div>
+  </div>`;
+}
 function bindInvoices() {
-  document.querySelectorAll("[data-adv]").forEach(b => b.onclick = () => {
-    updateDoc(doc(db, "shops", S.shopId, "invoices", b.dataset.adv), {
-      stage: b.dataset.to,
-      stageBy: S.user.uid
-    }).catch(fail);
-  });
+  document.querySelectorAll("[data-adv]").forEach(b => b.onclick = () => { const [id, code] = b.dataset.adv.split("|"); advance(id, code); });
+  document.querySelectorAll("[data-pr]").forEach(b => b.onclick = () => { const [k, id] = b.dataset.pr.split("|"), inv = S.invoices.find(i => i.id === id); printDoc(k === "fin" ? finHtml(inv) : k === "prod" ? prodHtml(inv) : lblHtml(inv)); });
+  const q = $("#q"); if (q) q.onchange = () => { S.q = q.value; go(); };
 }
 
+function viewList() {
+  const ws = WORKER_STAGE[S.me.role], q = (S.q || "").trim().toLowerCase();
+  let rows = S.invoices.filter(i => !ws || pcs(i).some(p => p.stage === ws));
+  if (q) rows = rows.filter(i => [i.customerName, i.phone, i.invNum, i.custCode, i.familyName, i.famCode, ...pcs(i).map(p => p.code)].join(" ").toLowerCase().includes(q));
+  return `<div class="auth-card no-print"><input id="q" placeholder="بحث: اسم العميل / هاتف / رقم فاتورة / باركود قطعة أو عميل أو أسرة" value="${esc(S.q || "")}"></div>` + (rows.map(invCard).join("") || `<div class="auth-card"><p>لا توجد نتائج.</p></div>`);
+}
+function viewScan() {
+  const sc = S.scanned && S.invoices.find(i => i.id === S.scanned.id);
+  return `<div class="auth-card no-print"><h3>مسح باركود القطعة</h3><input id="scan_in" dir="ltr" placeholder="امسح أو اكتب الباركود (مثال: P12-1)" style="text-transform:uppercase"><button class="btn-gold" id="scan_go">بحث / فتح القطعة</button><button class="btn-dark" id="scan_cam">📷 المسح بالكاميرا</button><video id="cam" playsinline style="width:100%;display:none;margin-top:8px;border-radius:8px"></video></div>`
+    + (sc ? invCard(sc) + `<div class="auth-card"><h3>تفاصيل الطلب والقياسات</h3>${detailsHtml(sc)}</div>` : "");
+}
+function viewDash() {
+  const ps = S.invoices.flatMap(i => pcs(i)), t = ymd(), open = S.invoices.filter(i => i.stage !== "مسلّم"), due = open.filter(i => i.deliveryDate === t);
+  return `<div class="auth-card"><h3>القطع في كل مرحلة</h3><div class="dash-grid">${STAGES.slice(1).map(s => `<div class="dash-box"><b>${ps.filter(p => p.stage === s).length}</b>${s}</div>`).join("")}</div></div>
+    <div class="auth-card"><h3>مستحقة للتسليم اليوم (${due.length})</h3>${due.map(invLine).join("") || "<p>لا يوجد</p>"}</div>
+    <div class="auth-card"><h3>الطلبات الجارية (${open.length})</h3>${open.slice(0, 40).map(invLine).join("") || "<p>لا يوجد</p>"}</div>`;
+}
+function viewFam() {
+  const g = {}; S.invoices.filter(i => i.familyName).forEach(i => (g[i.familyName] ||= []).push(i));
+  const names = Object.keys(g);
+  return names.length ? names.map(n => `<div class="inv-card"><b>${esc(n)}</b> <span class="badge-stage">${g[n].reduce((a, i) => a + pcs(i).length, 0)} قطعة</span> <span dir="ltr" style="font-size:10px">${esc(g[n][0].famCode || "")}</span>${g[n].map(invLine).join("")}</div>`).join("")
+    : `<div class="auth-card"><p>لا توجد أسر بعد. تُنشأ تلقائياً عند ${FAM_MIN} قطع فأكثر، أو بكتابة اسم الأسرة في الفاتورة.</p></div>`;
+}
+function viewRep() {
+  const ok = S.logs.filter(l => l.res === "ok"), bad = S.logs.filter(l => l.res !== "ok"), t = ymd();
+  const emp = {}; ok.forEach(l => { const e = (emp[l.byName || l.by] ||= {}); e[l.from] = (e[l.from] || 0) + 1; });
+  const late = S.invoices.filter(i => i.deliveryDate && i.deliveryDate < t && i.stage !== "مسلّم");
+  const sum = k => S.invoices.reduce((a, i) => a + (parseFloat(i[k]) || 0), 0);
+  const asg = {}; S.invoices.forEach(i => { if (i.tailorUid) { const n = mName(i.tailorUid) || "—"; asg[n] = (asg[n] || 0) + pcs(i).filter(p => p.stage !== "مسلّم").length; } });
+  const tm = l => l.at?.toDate ? l.at.toDate().toLocaleString("ar") : "";
+  const card = (h, b) => `<div class="auth-card"><h3>${h}</h3>${b || "<p>لا يوجد</p>"}</div>`;
+  return `<button class="btn-gold no-print" id="bk">🖨️ نسخة احتياطية PDF (طباعة ← حفظ كـ PDF)</button>`
+    + card("إنتاج كل موظف", Object.entries(emp).map(([n, e]) => `<div class="pc-row"><b>${esc(n)}</b><span>${Object.entries(e).map(([s, c]) => esc(s) + ": " + c).join(" | ")}</span></div>`).join(""))
+    + (canMoney() ? card("الفواتير والمدفوعات", `<div>الإجمالي: <b>${sum("total")}</b> | المدفوع: <b>${sum("paid")}</b> | المتبقي: <b style="color:var(--err)">${sum("remaining")}</b></div>`) : "")
+    + card("طلبات متأخرة (" + late.length + ")", late.map(invLine).join(""))
+    + card("القطع الجارية لكل خياط", Object.entries(asg).map(([n, c]) => `<div class="pc-row"><b>${esc(n)}</b><span>${c}</span></div>`).join(""))
+    + card("تنبيهات: تكرار أو مرحلة غير مسموحة", bad.slice(0, 30).map(l => `<div class="pc-row"><span>${esc(l.code)} • ${l.res === "dup" ? "تكرار" : "غير مسموح"} • ${esc(l.byName || "")}</span><span>${tm(l)}</span></div>`).join(""))
+    + card("سجل حركة القطع", ok.slice(0, 40).map(l => `<div class="pc-row"><span dir="ltr">${esc(l.code)}</span><span>${esc(l.from)} ← ${esc(l.to)} • ${esc(l.byName || "")}</span><span>${tm(l)}</span></div>`).join(""));
+}
+function viewRules() {
+  const T = tailors(), R = S.shop?.fabricRules || {};
+  return `<div class="auth-card"><h3>ربط الأقمشة بالخياطين</h3>${T.length ? S.fabrics.map(f => `<label>${esc(f.name)} (${esc(f.cat)})</label><select data-rule="${esc(f.name)}"><option value="">بدون</option>${T.map(m => `<option value="${m.id}" ${R[f.name] === m.id ? "selected" : ""}>${esc(m.name || m.email)}</option>`).join("")}</select>`).join("") : "<p>أضف خياطين معتمدين أولاً من تبويب الطاقم.</p>"}</div>`;
+}
 function renderMembers() {
+  const own = S.me.role === "owner";
   return `
     <div class="auth-card" style="text-align:center">
-      <h3>باركود وكود ربط الموظفين والمشرفين</h3>
+      <h3>كود ربط الموظفين والمشرفين</h3>
       ${makeQrSvgMatrix(S.shopId)}
       <div style="font-size:18px;font-weight:800;margin-top:6px;letter-spacing:2px" dir="ltr">${esc(S.shopId)}</div>
-      <div style="font-size:11.5px;color:var(--sub-lbl)">يمكن لأي مشرف أو موظف تصوير الباركود أو إدخال الكود للانضمام تحت إشراف المدير الرئيسي</div>
+      <div style="font-size:11.5px;color:var(--sub-lbl)">يُدخل المشرف أو الموظف هذا الكود للانضمام، ثم يعتمده المدير الرئيسي</div>
     </div>
     ${S.members.map(m => `
-      <div class="inv-card" style="display:flex;justify-content:space-between;align-items:center">
-        <div>
-          <b>${esc(m.name || m.email || m.id.slice(0, 6))}</b><br>
-          <span class="badge-stage">${ROLES[m.role] || m.role}</span>
+      <div class="inv-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><b>${esc(m.name || m.email || m.id.slice(0, 6))}</b><br><span class="badge-stage">${ROLES[m.role] || m.role}</span>${m.disabled ? ' <b style="color:var(--err)">معطّل</b>' : ""}</div>
+          ${m.approved ? `<span style="font-size:12px;color:#2f855a;font-weight:800">مفعّل ✓</span>`
+            : (own ? `<button class="btn-gold" style="width:auto;padding:6px 12px;margin:0" data-ok="${m.id}">اعتماد وتفعيل</button>` : `<span style="font-size:11.5px;color:var(--sub-lbl)">بانتظار المدير الرئيسي</span>`)}
         </div>
-        ${m.approved
-          ? `<span style="font-size:12px;color:#2f855a;font-weight:800">مفعّل ✓</span>`
-          : (S.me.role === "owner"
-              ? `<button class="btn-gold" style="width:auto;padding:6px 12px;margin:0" data-ok="${m.id}">اعتماد وتفعيل</button>`
-              : `<span style="font-size:11.5px;color:var(--sub-lbl)">بانتظار المدير الرئيسي</span>`)
-        }
-      </div>
-    `).join("")}
-  `;
+        ${m.approved && m.id !== S.user.uid && m.role !== "owner" ? `<div class="no-print" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">
+          <button class="btn-sm dk" data-dis="${m.id}">${m.disabled ? "إعادة التفعيل" : "تعطيل الحساب"}</button>
+          ${m.deviceId ? `<button class="btn-sm dk" data-dev="${m.id}">إلغاء ربط الجهاز</button>` : ""}</div>` : ""}
+        ${own && m.role === "supervisor" && m.approved ? `<div style="margin-top:7px;font-size:11px;display:flex;gap:8px;flex-wrap:wrap">${[["all", "كل الصلاحيات"], ...Object.entries(PERM)].map(([k, l]) => `<span style="display:inline-flex;align-items:center;gap:3px;cursor:pointer" data-perm="${m.id}|${k}"><span class="chk-btn ${(m.perms ?? ["all"]).includes("all") || (m.perms ?? []).includes(k) ? "on" : ""}">${(m.perms ?? ["all"]).includes("all") || (m.perms ?? []).includes(k) ? "✓" : ""}</span>${l}</span>`).join("")}</div>` : ""}
+      </div>`).join("")}`;
 }
-
 function bindMembers() {
-  document.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => {
-    updateDoc(doc(db, "shops", S.shopId, "members", b.dataset.ok), { approved: true }).catch(fail);
+  const ref = id => doc(db, "shops", S.shopId, "members", id), find = id => S.members.find(x => x.id === id);
+  document.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => updateDoc(ref(b.dataset.ok), { approved: true, ...(find(b.dataset.ok).role === "supervisor" ? { perms: ["all"] } : {}) }).catch(fail));
+  document.querySelectorAll("[data-dis]").forEach(b => b.onclick = () => updateDoc(ref(b.dataset.dis), { disabled: !find(b.dataset.dis).disabled }).catch(fail));
+  document.querySelectorAll("[data-dev]").forEach(b => b.onclick = () => updateDoc(ref(b.dataset.dev), { deviceId: null }).catch(fail));
+  document.querySelectorAll("[data-perm]").forEach(b => b.onclick = () => {
+    const [id, k] = b.dataset.perm.split("|"); let p = find(id).perms ?? ["all"];
+    if (k === "all") p = p.includes("all") ? [] : ["all"]; else { p = p.filter(x => x !== "all"); p = p.includes(k) ? p.filter(x => x !== k) : [...p, k]; }
+    updateDoc(ref(id), { perms: p }).catch(fail);
   });
 }
+
+const genCode = () => { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", g = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), b => c[b % c.length]).join(""); return [g(), g(), g(), g()].join("-"); };
+async function loadSys() { S.sysShops = (await getDocs(collection(db, "shops"))).docs.map(d => ({ id: d.id, ...d.data() })); go(); }
+function viewSys() {
+  if (!S.sysShops) { loadSys().catch(fail); return `<div class="auth-card">جارٍ التحميل…</div>`; }
+  const now = Date.now(), ST = { pending: "بانتظار الموافقة", approved: "بانتظار التفعيل", active: "نشط", suspended: "موقوف" };
+  return `<div class="auth-card"><h3>لوحة مالك النظام (${S.sysShops.length} محل)</h3><button class="btn-dark" id="sys_back">رجوع</button></div>` + S.sysShops.map(s => {
+    const st = s.status || "active", ex = s.expires && s.expires < now, btn = (a, t) => `<button class="btn-sm dk" data-sys="${a}|${s.id}">${t}</button>`;
+    return `<div class="inv-card"><b>${esc(s.name)}</b> <span dir="ltr">${esc(s.id)}</span> <span class="badge-stage">${ex ? "منتهي" : ST[st] || st}</span>
+      <div style="font-size:11px;margin-top:3px">هاتف: ${esc(s.phone || "-")} • ينتهي: ${s.expires ? new Date(s.expires).toLocaleDateString("ar") : "-"} • الرمز: <span dir="ltr">${esc(s.licenseCode || "-")}</span></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">${st === "pending" ? btn("approve", "موافقة وإصدار رمز") : ""}${st === "active" ? btn("suspend", "إيقاف") : ""}${st === "suspended" ? btn("resume", "إعادة تفعيل") : ""}${st !== "pending" ? btn("renew", "تجديد سنة") : ""}</div></div>`;
+  }).join("");
+}
+function bindSys() {
+  const b = $("#sys_back"); if (b) b.onclick = () => { S.tab = "list"; S.sysShops = null; go(); };
+  document.querySelectorAll("[data-sys]").forEach(x => x.onclick = async () => {
+    const [a, id] = x.dataset.sys.split("|"), s = S.sysShops.find(z => z.id === id);
+    const d = a === "approve" ? { status: "approved", licenseCode: genCode(), expires: Date.now() + 365 * 864e5 } : a === "suspend" ? { status: "suspended" } : a === "resume" ? { status: "active" } : { expires: Math.max(Date.now(), s.expires || 0) + 365 * 864e5 };
+    try { await updateDoc(doc(db, "shops", id), d); await loadSys(); } catch (e) { fail(e); }
+  });
+}
+
+const VIEWS = { sheet: renderExcelSheet, scan: viewScan, list: viewList, dash: viewDash, fam: viewFam, rep: viewRep, rules: viewRules, members: renderMembers, sys: viewSys };
+const BINDS = {
+  sheet: bindExcelSheet, list: bindInvoices, dash() {}, fam() {}, members: bindMembers, sys: bindSys,
+  scan() { $("#scan_go").onclick = () => $("#scan_in").value && scanHandle($("#scan_in").value); $("#scan_in").onkeydown = e => e.key === "Enter" && $("#scan_go").click(); $("#scan_cam").onclick = openCam; bindInvoices(); },
+  rep() { $("#bk").onclick = () => printDoc(backupHtml()); },
+  rules() {
+    document.querySelectorAll("[data-rule]").forEach(sel => sel.onchange = () => {
+      const R = { ...(S.shop.fabricRules || {}) }; if (sel.value) R[sel.dataset.rule] = sel.value; else delete R[sel.dataset.rule];
+      S.shop.fabricRules = R; updateDoc(doc(db, "shops", S.shopId), { fabricRules: R }).catch(fail);
+    });
+  }
+};
 
 render();
 </script>
