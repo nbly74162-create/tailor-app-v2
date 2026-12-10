@@ -811,23 +811,12 @@ function renderExcelSheet() {
         <td colspan="3"><input class="cell-inp" data-f="deliveryDate" type="date" dir="ltr" value="${esc(f.deliveryDate)}"></td>
       </tr>
       <tr>
-        <td colspan="3" class="grey-cell">اسم الأسرة (اختياري)</td>
-        <td colspan="3" class="grey-cell">الخياط المسؤول</td>
-        <td colspan="6" class="grey-cell">صورة الموديل (اختياري)</td>
+        <td colspan="6" class="grey-cell">اسم الأسرة (اختياري)</td>
+        <td colspan="6" class="grey-cell">الخياط المسؤول</td>
       </tr>
       <tr>
-        <td colspan="3"><input class="cell-inp" data-f="familyName" value="${esc(f.familyName)}" placeholder="تلقائي عند ${FAM_MIN}+ قطع"></td>
-        <td colspan="3"><select class="cell-inp" id="sel_tailor" data-f="tailorUid"><option value="">—</option>${tailors().map(m => `<option value="${m.id}" ${f.tailorUid === m.id ? "selected" : ""}>${esc(m.name || m.email)}</option>`).join("")}</select></td>
-        <td colspan="6"><div class="model-photo-box">
-          <div class="model-photo-actions no-print">
-            <button type="button" class="btn-sm dk" id="photo_camera">📷 تصوير بالكاميرا</button>
-            <button type="button" class="btn-sm dk" id="photo_gallery">🖼️ اختيار من المعرض</button>
-            <button type="button" class="btn-sm dk" id="photo_remove">حذف الصورة</button>
-          </div>
-          <input id="photo_camera_input" type="file" accept="image/*" capture="environment" hidden>
-          <input id="photo_gallery_input" type="file" accept="image/*" hidden>
-          ${f.modelPhoto ? `<img class="model-photo-preview" src="${f.modelPhoto}" alt="صورة الموديل">` : `<div id="photo_empty" style="padding:8px;color:var(--sub-lbl)">لم يتم اختيار صورة</div>`}
-        </div></td>
+        <td colspan="6"><input class="cell-inp" data-f="familyName" value="${esc(f.familyName)}" placeholder="تلقائي عند ${FAM_MIN}+ قطع"></td>
+        <td colspan="6"><select class="cell-inp" id="sel_tailor" data-f="tailorUid"><option value="">—</option>${tailors().map(m => `<option value="${m.id}" ${f.tailorUid === m.id ? "selected" : ""}>${esc(m.name || m.email)}</option>`).join("")}</select></td>
       </tr>
       <tr>
         <td colspan="2" rowspan="2" class="grey-cell" style="font-size:10.5px">نوع التفصيل</td>
@@ -1014,6 +1003,19 @@ function renderExcelSheet() {
       `).join("")}
     </div>
 
+    <div class="sec-hdr no-print">صورة الموديل المرجعية (اختياري)</div>
+    <div class="model-photo-box no-print" style="margin:8px 0 12px">
+      <div class="model-photo-actions">
+        <button type="button" class="btn-sm dk" id="photo_camera">📷 تصوير بالكاميرا</button>
+        <button type="button" class="btn-sm dk" id="photo_gallery">🖼️ اختيار من المعرض</button>
+        <button type="button" class="btn-sm dk" id="photo_remove">حذف الصورة</button>
+      </div>
+      <input id="photo_camera_input" type="file" accept="image/*" capture="environment" hidden>
+      <input id="photo_gallery_input" type="file" accept="image/*" hidden>
+      ${f.modelPhoto ? `<img class="model-photo-preview" src="${f.modelPhoto}" alt="صورة الموديل المرجعية">` : `<div id="photo_empty" style="padding:8px;color:var(--sub-lbl);text-align:center">لم يتم اختيار صورة</div>`}
+      <div style="font-size:11px;color:var(--sub-lbl);text-align:center">تُحفظ الصورة مع الفاتورة للرجوع إليها من قبل الخياط المعيّن</div>
+    </div>
+
     <div class="sheet-footer">${esc(shopName)} — نموذج تفصيل منظم وجاهز للطباعة والإدخال</div>
   </div>
 
@@ -1115,7 +1117,7 @@ function barcode(t) {
 const LBL = {tailorType:"نوع التفصيل",qty:"العدد",fabricName:"القماش",catalogNum:"الكتلوج",len:"الطول",shoulder:"الكتف",hand:"طول اليد",chest:"صدر",waist:"وسط",neck:"الرقبة",cuff:"الكبك",mufsal:"مفصل",doorWidth:"وسع الدور",doorHem:"كفة الدور",measureNote:"ملاحظة مقاس",zipperHidden:"سحاب مخفي",zipperVisible:"سحاب باين",pocketHidden:"جبزور مخفي",pocketVisible:"جبزور بائن",pocketFrame:"جبزور برواز",pocketNotes:"ملاحظات الجيوب",jabzoorNote:"ملاحظة الجبزور",pocketNote:"ملاحظة جيب",sewingDoubleJeans:"دبل جينز",sewingMabroom:"مبروم",topPocketShape:"شكل الجيب العلوي",sideChoice:"الجيب الجانبي",sideShape:"شكل الجانبي",snapCatalogNum:"كتلوج الكبس",snapNum:"رقم الكبس",buttonsChk:"أزرار",tarkeeba1:"1 تركيبة",collarFlapNormal:"قلاب عادي",collarFlapFrench:"قلاب فرنسي",collarFlapRound:"قلاب مدور",collarPlain:"رقبة سادة",collarChinese:"رقبة صيني",collarNeck:"رقبة",handJabzoor:"جبزور يد",cuffStuffed:"كبك حشوه",cuffPlain:"كبك سادة",halfSleeve:"نص كم",cuffFabric:"كبك قماش",cuffShape:"شكل الكبك"};
 const TOP_SHAPE_AR = { muraaba:"مربع", aadi:"عادي", musaddas:"مسدس", mudiri:"مديري" };
 const detailsHtml = inv => `<table class="tbl" style="margin-top:6px">` + Object.entries(LBL).filter(([k]) => inv[k] !== "" && inv[k] !== false && inv[k] != null)
-  .map(([k, l]) => `<tr><td class="grey-cell" style="width:40%">${l}</td><td>${inv[k] === true ? "✓" : esc(k === "topPocketShape" ? (TOP_SHAPE_AR[inv[k]] || inv[k]) : inv[k])}</td></tr>`).join("") + `</table>` + (inv.modelPhoto ? `<div style="text-align:center;margin-top:8px"><b>صورة الموديل</b><br><img src="${inv.modelPhoto}" style="max-width:100%;max-height:220px;object-fit:contain"></div>` : "");
+  .map(([k, l]) => `<tr><td class="grey-cell" style="width:40%">${l}</td><td>${inv[k] === true ? "✓" : esc(k === "topPocketShape" ? (TOP_SHAPE_AR[inv[k]] || inv[k]) : inv[k])}</td></tr>`).join("") + `</table>`;
 
 const head = inv => `<h2 style="text-align:center">${esc(S.shop?.name || "")}</h2><div>فاتورة رقم: <b>${esc(inv.invNum)}</b> — العميل: <b>${esc(inv.customerName)}</b>${canMoney() ? ` — هاتف: <span dir="ltr">${esc(inv.phone)}</span>` : ""}</div>`;
 const finHtml = inv => `<div class="pg">${head(inv)}<table class="tbl" style="margin-top:8px">${[["القماش", inv.fabricName], ["الكتلوج", inv.catalogNum], ["نوع التفصيل", inv.tailorType], ["الكمية", inv.qty || pcs(inv).length], ["تاريخ التسليم", inv.deliveryDate], ["المبلغ الإجمالي", inv.total], ["المدفوع", inv.paid], ["المتبقي", inv.remaining]].map(([a, b]) => `<tr><td class="grey-cell">${a}</td><td>${esc(b || "")}</td></tr>`).join("")}</table></div>`;
@@ -1257,14 +1259,14 @@ function viewList() {
   groups.sort((a,b) => S.customerView === "printed" ? b.newestPrint-a.newestPrint : a.oldestUnprinted-b.oldestUnprinted);
   return `<div class="auth-card no-print"><input id="q" placeholder="بحث: اسم العميل / هاتف / رقم فاتورة / باركود" value="${esc(S.q || "")}"></div>
     <div class="customer-subtabs no-print"><button data-cview="unprinted" class="${S.customerView !== "printed" ? "active" : ""}">لم تتم طباعتهم (${customerGroups().filter(g=>!g.allPrinted).length})</button><button data-cview="printed" class="${S.customerView === "printed" ? "active" : ""}">تمت طباعتهم (${customerGroups().filter(g=>g.allPrinted).length})</button></div>`
-    + (groups.map(g => `<div class="inv-card"><div class="inv-card-top"><b>${esc(g.name)}</b><span class="badge-stage">${g.items.length} فاتورة</span></div><div style="font-size:11px;margin:4px 0" dir="ltr">${esc(g.phone)}</div>
+    + (groups.map(g => `<div class="inv-card"><div class="inv-card-top"><b style="font-size:20px;font-weight:900;line-height:1.5">${esc(g.name)}</b><span class="badge-stage">${g.items.length} فاتورة</span></div><div style="font-size:11px;margin:4px 0" dir="ltr">${esc(g.phone)}</div>
       ${g.items.slice().sort((a,b)=>(Number(a.invNum)||0)-(Number(b.invNum)||0)).map(i=>`<div class="pc-row"><span>فاتورة #${esc(i.invNum)} — ${esc(i.fabricName||"")} ${i.catalogNum?"• كتالوج "+esc(i.catalogNum):""}</span><span>${i.printed||i.printedAt?"تمت الطباعة":"لم تطبع"}</span></div>`).join("")}
       <button class="btn-gold no-print" data-print-customer="${esc(g.items.map(i=>i.id).join(","))}">🖨️ طباعة جميع المقاسات والطلبات</button></div>`).join("") || `<div class="auth-card"><p>لا توجد أسماء في هذا التبويب.</p></div>`);
 }
 function viewScan() {
   const sc = S.scanned && S.invoices.find(i => i.id === S.scanned.id);
   return `<div class="auth-card no-print"><h3>مسح باركود القطعة</h3><input id="scan_in" dir="ltr" placeholder="امسح أو اكتب الباركود (مثال: P12-1)" style="text-transform:uppercase"><button class="btn-gold" id="scan_go">بحث / فتح القطعة</button><button class="btn-dark" id="scan_cam">📷 المسح بالكاميرا</button><video id="cam" playsinline style="width:100%;display:none;margin-top:8px;border-radius:8px"></video></div>`
-    + (sc ? invCard(sc) + `<div class="auth-card"><h3>تفاصيل الطلب والقياسات</h3>${detailsHtml(sc)}</div>` : "");
+    + (sc ? invCard(sc) + `<div class="auth-card"><h3>تفاصيل الطلب والقياسات</h3>${detailsHtml(sc)}${sc.modelPhoto && (S.me.role === "owner" || S.me.role === "supervisor" || (S.me.role === "tailor" && sc.tailorUid === S.user.uid)) ? `<div style="margin-top:12px;text-align:center"><h3>صورة الموديل المرجعية</h3><img src="${sc.modelPhoto}" alt="صورة الموديل" style="max-width:100%;max-height:420px;object-fit:contain;border:1px solid var(--bdr);border-radius:8px"></div>` : ""}</div>` : "");
 }
 function viewDash() {
   const ps = S.invoices.flatMap(i => pcs(i)), t = ymd(), open = S.invoices.filter(i => i.stage !== "مسلّم"), due = open.filter(i => i.deliveryDate === t);
