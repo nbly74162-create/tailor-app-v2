@@ -372,6 +372,13 @@ main { max-width: 740px; margin: 0 auto; padding: 8px; }
   border-top: 1px solid var(--gold-top);
 }
 
+.model-photo-box { padding:8px; border:1px dashed var(--gold-top); background:#fffdf7; }
+.model-photo-actions { display:flex; gap:6px; flex-wrap:wrap; }
+.model-photo-actions button { flex:1; min-width:110px; }
+.model-photo-preview { max-width:100%; max-height:240px; object-fit:contain; display:block; margin:8px auto 0; border:1px solid var(--bdr); border-radius:8px; }
+.customer-subtabs { display:flex; gap:6px; margin:8px 0; }
+.customer-subtabs button { flex:1; border:1px solid var(--bdr); border-radius:8px; padding:9px 5px; background:#fff; font-family:inherit; font-weight:800; }
+.customer-subtabs button.active { background:var(--dark-grad); color:#fde68a; }
 .inv-card {
   background: #fff; border: 1px solid var(--bdr); border-right: 4px solid var(--gold-top);
   border-radius: 10px; padding: 12px; margin-bottom: 9px; box-shadow: var(--shadow-sm);
@@ -445,7 +452,7 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({
 let S = {
   user: null, shopId: null, shop: null, me: null, pendingShopSetup: false,
   tab: "sheet", invoices: [], members: [], fabrics: [...DEFAULT_FABRICS],
-  msg: "", q: "", logs: [], sysShops: null, scanned: null, form: freshForm()
+  msg: "", q: "", customerView: "unprinted", logs: [], sysShops: null, scanned: null, form: freshForm()
 };
 let unsub = [];
 
@@ -453,7 +460,7 @@ function freshForm() {
   return {
     invNum: 1, total: "", deliveryDate: "", familyName: "", tailorUid: "",
     customerName: "", phone: "", fabricName: "", catalogNum: "",
-    dueDate: "2027 /   /  ", paid: "", remaining: "", deliveryNote: "",
+    paid: "", remaining: "", modelPhoto: "",
     tailorType: "", qty: "",
     len: "", shoulder: "", hand: "",
     chest: "", waist: "", neck: "",
@@ -734,7 +741,7 @@ function render() {
   if (g) { app$.innerHTML = topNav() + `<div class="auth-card"><h3>${g}</h3>${licForm()}</div>`; bindNav(); bindLic(); return; }
   const r = S.me.role;
   const canSheet = r === "direct" || can("inv");
-  const TABS = [["sheet", "فاتورة التفصيل", canSheet], ["scan", "مسح باركود", 1], ["list", "الفواتير والبحث (" + S.invoices.length + ")", 1],
+  const TABS = [["sheet", "فاتورة التفصيل", canSheet], ["scan", "مسح باركود", 1], ["list", "مسار الزبائن (" + S.invoices.length + ")", 1],
     ["dash", "لوحة المتابعة", r === "direct" || can("dash")], ["fam", "الأسر", r === "direct" || can("inv")], ["rep", "التقارير", can("rep")],
     ["rules", "قواعد الأقمشة", can("rule")], ["members", "الطاقم", can("mem")], ["sys", "مالك النظام", isSys()]].filter(t => t[2]);
   if (!TABS.some(t => t[0] === S.tab)) S.tab = "list";
@@ -772,7 +779,7 @@ function renderExcelSheet() {
         <div class="shop-title-main">المحل: ${esc(shopName)}</div>
         ${S.shop?.phone ? `<div class="shop-title-sub" dir="ltr">${esc(S.shop.phone)}</div>` : ""}
       </div>
-      <button type="button" class="print-btn no-print" id="btn_print">🖨️ طباعة</button>
+
     </div>
 
     <div class="sec-hdr">بيانات العميل والفاتورة</div>
@@ -781,42 +788,46 @@ function renderExcelSheet() {
         <td colspan="3" class="grey-cell">اسم العميل</td>
         <td colspan="3" class="grey-cell">رقم الهاتف</td>
         <td colspan="3" class="grey-cell">اسم القماش</td>
-        <td colspan="3" class="grey-cell">بيانات الاستلام (التاريخ)</td>
+        <td colspan="3" class="grey-cell">رقم الكتالوج</td>
       </tr>
       <tr>
         <td colspan="3"><input class="cell-inp" data-f="customerName" value="${esc(f.customerName)}" placeholder="اكتب اسم العميل"></td>
-        <td colspan="3"><input class="cell-inp" data-f="phone" type="tel" dir="ltr" value="${esc(f.phone)}" placeholder="77xxxxxxx"></td>
-        <td colspan="3">
-          <input class="cell-inp" id="inp_fabric" list="fabrics_dl" data-f="fabricName" value="${esc(f.fabricName)}" placeholder="اختر أو اكتب">
-          <datalist id="fabrics_dl">
-            ${S.fabrics.map(x => `<option value="${esc(x.name)}">`).join("")}
-          </datalist>
+        <td colspan="3"><input class="cell-inp" data-f="phone" type="tel" inputmode="numeric" dir="ltr" value="${esc(f.phone)}" placeholder="77xxxxxxx"></td>
+        <td colspan="3"><input class="cell-inp" id="inp_fabric" list="fabrics_dl" data-f="fabricName" value="${esc(f.fabricName)}" placeholder="اختر أو اكتب">
+          <datalist id="fabrics_dl">${S.fabrics.map(x => `<option value="${esc(x.name)}">`).join("")}</datalist>
         </td>
-        <td colspan="3"><input class="cell-inp" data-f="dueDate" dir="ltr" value="${esc(f.dueDate)}"></td>
+        <td colspan="3"><input class="cell-inp" id="inp_cat" data-f="catalogNum" inputmode="numeric" dir="ltr" value="${esc(f.catalogNum)}" placeholder="الكتالوج"></td>
       </tr>
       <tr>
         <td colspan="3" class="grey-cell">المدفوع</td>
         <td colspan="3" class="grey-cell">المتبقي عليه</td>
-        <td colspan="3" class="grey-cell">رقم الكتلوج</td>
-        <td colspan="3" class="grey-cell">بيانات الاستلام</td>
+        <td colspan="3" class="grey-cell">المبلغ الإجمالي</td>
+        <td colspan="3" class="grey-cell">تاريخ التسليم</td>
       </tr>
       <tr>
         <td colspan="3"><input class="cell-inp" data-f="paid" type="number" inputmode="decimal" value="${esc(f.paid)}" placeholder="0"></td>
         <td colspan="3"><input class="cell-inp" data-f="remaining" type="number" inputmode="decimal" value="${esc(f.remaining)}" placeholder="0"></td>
-        <td colspan="3"><input class="cell-inp" id="inp_cat" data-f="catalogNum" dir="ltr" value="${esc(f.catalogNum)}" placeholder="الكتلوج"></td>
-        <td colspan="3"><input class="cell-inp" data-f="deliveryNote" value="${esc(f.deliveryNote)}" placeholder="ملاحظة الاستلام"></td>
-      </tr>
-      <tr>
-        <td colspan="3" class="grey-cell">المبلغ الإجمالي</td>
-        <td colspan="3" class="grey-cell">تاريخ التسليم</td>
-        <td colspan="3" class="grey-cell">اسم الأسرة (اختياري)</td>
-        <td colspan="3" class="grey-cell">الخياط المسؤول</td>
-      </tr>
-      <tr>
         <td colspan="3"><input class="cell-inp" data-f="total" type="number" inputmode="decimal" value="${esc(f.total)}" placeholder="0"></td>
         <td colspan="3"><input class="cell-inp" data-f="deliveryDate" type="date" dir="ltr" value="${esc(f.deliveryDate)}"></td>
+      </tr>
+      <tr>
+        <td colspan="3" class="grey-cell">اسم الأسرة (اختياري)</td>
+        <td colspan="3" class="grey-cell">الخياط المسؤول</td>
+        <td colspan="6" class="grey-cell">صورة الموديل (اختياري)</td>
+      </tr>
+      <tr>
         <td colspan="3"><input class="cell-inp" data-f="familyName" value="${esc(f.familyName)}" placeholder="تلقائي عند ${FAM_MIN}+ قطع"></td>
         <td colspan="3"><select class="cell-inp" id="sel_tailor" data-f="tailorUid"><option value="">—</option>${tailors().map(m => `<option value="${m.id}" ${f.tailorUid === m.id ? "selected" : ""}>${esc(m.name || m.email)}</option>`).join("")}</select></td>
+        <td colspan="6"><div class="model-photo-box">
+          <div class="model-photo-actions no-print">
+            <button type="button" class="btn-sm dk" id="photo_camera">📷 تصوير بالكاميرا</button>
+            <button type="button" class="btn-sm dk" id="photo_gallery">🖼️ اختيار من المعرض</button>
+            <button type="button" class="btn-sm dk" id="photo_remove">حذف الصورة</button>
+          </div>
+          <input id="photo_camera_input" type="file" accept="image/*" capture="environment" hidden>
+          <input id="photo_gallery_input" type="file" accept="image/*" hidden>
+          ${f.modelPhoto ? `<img class="model-photo-preview" src="${f.modelPhoto}" alt="صورة الموديل">` : `<div id="photo_empty" style="padding:8px;color:var(--sub-lbl)">لم يتم اختيار صورة</div>`}
+        </div></td>
       </tr>
       <tr>
         <td colspan="2" rowspan="2" class="grey-cell" style="font-size:10.5px">نوع التفصيل</td>
@@ -854,16 +865,16 @@ function renderExcelSheet() {
         <td class="sub-grey-cell">وسط</td>
       </tr>
       <tr>
-        <td><input class="cell-inp" data-f="len" inputmode="decimal" value="${esc(f.len)}"></td>
-        <td><input class="cell-inp" data-f="shoulder" inputmode="decimal" value="${esc(f.shoulder)}"></td>
-        <td><input class="cell-inp" data-f="hand" inputmode="decimal" value="${esc(f.hand)}"></td>
-        <td><input class="cell-inp" data-f="chest" inputmode="decimal" value="${esc(f.chest)}"></td>
-        <td><input class="cell-inp" data-f="waist" inputmode="decimal" value="${esc(f.waist)}"></td>
-        <td><input class="cell-inp" data-f="neck" inputmode="decimal" value="${esc(f.neck)}"></td>
-        <td><input class="cell-inp" data-f="cuff" inputmode="decimal" value="${esc(f.cuff)}"></td>
-        <td><input class="cell-inp" data-f="mufsal" inputmode="decimal" value="${esc(f.mufsal)}"></td>
-        <td><input class="cell-inp" data-f="doorWidth" inputmode="decimal" value="${esc(f.doorWidth)}"></td>
-        <td><input class="cell-inp" data-f="doorHem" inputmode="decimal" value="${esc(f.doorHem)}"></td>
+        <td><input class="cell-inp" data-f="len" type="number" inputmode="decimal" value="${esc(f.len)}"></td>
+        <td><input class="cell-inp" data-f="shoulder" type="number" inputmode="decimal" value="${esc(f.shoulder)}"></td>
+        <td><input class="cell-inp" data-f="hand" type="number" inputmode="decimal" value="${esc(f.hand)}"></td>
+        <td><input class="cell-inp" data-f="chest" type="number" inputmode="decimal" value="${esc(f.chest)}"></td>
+        <td><input class="cell-inp" data-f="waist" type="number" inputmode="decimal" value="${esc(f.waist)}"></td>
+        <td><input class="cell-inp" data-f="neck" type="number" inputmode="decimal" value="${esc(f.neck)}"></td>
+        <td><input class="cell-inp" data-f="cuff" type="number" inputmode="decimal" value="${esc(f.cuff)}"></td>
+        <td><input class="cell-inp" data-f="mufsal" type="number" inputmode="decimal" value="${esc(f.mufsal)}"></td>
+        <td><input class="cell-inp" data-f="doorWidth" type="number" inputmode="decimal" value="${esc(f.doorWidth)}"></td>
+        <td><input class="cell-inp" data-f="doorHem" type="number" inputmode="decimal" value="${esc(f.doorHem)}"></td>
         <td><input class="cell-inp" data-f="measureNote" value="${esc(f.measureNote)}"></td>
       </tr>
     </table>
@@ -938,9 +949,9 @@ function renderExcelSheet() {
 
       <div class="col-box">
         <div class="grey-cell" style="padding:2px;border-bottom:1px solid var(--bdr)">رقم كتلوج الكبس</div>
-        <div style="border-bottom:1px solid var(--bdr)"><input class="cell-inp" data-f="snapCatalogNum" dir="ltr" value="${esc(f.snapCatalogNum)}" placeholder="اكتب الرقم"></div>
+        <div style="border-bottom:1px solid var(--bdr)"><input class="cell-inp" data-f="snapCatalogNum" type="number" inputmode="numeric" dir="ltr" value="${esc(f.snapCatalogNum)}" placeholder="اكتب الرقم"></div>
         <div class="sub-grey-cell" style="padding:2px;border-bottom:1px solid var(--bdr)">رقم الكبس</div>
-        <div style="border-bottom:1px solid var(--bdr)"><input class="cell-inp" data-f="snapNum" dir="ltr" value="${esc(f.snapNum)}" placeholder="اكتب الرقم"></div>
+        <div style="border-bottom:1px solid var(--bdr)"><input class="cell-inp" data-f="snapNum" type="number" inputmode="numeric" dir="ltr" value="${esc(f.snapNum)}" placeholder="اكتب الرقم"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr">
           <div class="opt-cell" style="border-left:1px solid var(--bdr);padding:3px 2px" data-toggle="buttonsChk">${chk(f.buttonsChk)}<span>ازرار</span></div>
           <div class="opt-cell" style="padding:3px 2px" data-toggle="tarkeeba1">${chk(f.tarkeeba1)}<span>1 تركيبة</span></div>
@@ -1006,91 +1017,88 @@ function renderExcelSheet() {
     <div class="sheet-footer">${esc(shopName)} — نموذج تفصيل منظم وجاهز للطباعة والإدخال</div>
   </div>
 
-  <button type="button" class="btn-gold no-print" id="btn_save_invoice">💾 حفظ الفاتورة وإرسالها للورشة</button>
+  <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" class="btn-gold" style="flex:1" id="btn_save_invoice">💾 حفظ فقط</button>
+    <button type="button" class="btn-dark" style="flex:1" id="btn_save_print">💾🖨️ حفظ وطباعة</button>
+  </div>
   `;
 }
 
-function bindExcelSheet() {
-  $("#btn_print").onclick = () => window.print();
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image(); img.onerror = reject;
+      img.onload = () => {
+        const max = 900, scale = Math.min(1, max / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.68));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
+function bindExcelSheet() {
   document.querySelectorAll("[data-f]").forEach(inp => {
     inp.oninput = () => {
-      const k = inp.dataset.f;
-      S.form[k] = inp.value;
+      const k = inp.dataset.f; S.form[k] = inp.value;
       if ((k === "total" || k === "paid") && S.form.total !== "") {
         const rem = (parseFloat(S.form.total) || 0) - (parseFloat(S.form.paid) || 0);
-        S.form.remaining = String(rem);
-        const e = $('[data-f="remaining"]'); if (e) e.value = rem;
+        S.form.remaining = String(rem); const e = $('[data-f="remaining"]'); if (e) e.value = rem;
       }
       if (k === "fabricName") {
         const t = S.shop?.fabricRules?.[inp.value.trim()];
         if (t) { S.form.tailorUid = t; const e = $("#sel_tailor"); if (e) e.value = t; }
-      }
-      if (k === "fabricName") {
         const hit = S.fabrics.find(x => x.name.trim() === inp.value.trim());
-        if (hit && $("#inp_cat")) {
-          S.form.catalogNum = hit.cat;
-          $("#inp_cat").value = hit.cat;
-        }
+        if (hit && $("#inp_cat")) { S.form.catalogNum = hit.cat; $("#inp_cat").value = hit.cat; }
       }
     };
   });
+  const camera = $("#photo_camera_input"), gallery = $("#photo_gallery_input");
+  $("#photo_camera").onclick = () => camera.click(); $("#photo_gallery").onclick = () => gallery.click();
+  [camera, gallery].forEach(inp => inp.onchange = async () => {
+    const file = inp.files?.[0]; if (!file) return;
+    if (!file.type.startsWith("image/")) { S.msg = "يرجى اختيار ملف صورة"; return go(); }
+    try { S.form.modelPhoto = await compressImage(file); go(); }
+    catch (e) { S.msg = "تعذر قراءة الصورة"; go(); }
+  });
+  $("#photo_remove").onclick = () => { S.form.modelPhoto = ""; go(); };
 
-  document.querySelectorAll("[data-style]").forEach(el => el.onclick = () => {
-    S.form.tailorType = S.form.tailorType === el.dataset.style ? "" : el.dataset.style;
-    go();
-  });
-  document.querySelectorAll("[data-topshape]").forEach(el => el.onclick = () => {
-    S.form.topPocketShape = S.form.topPocketShape === el.dataset.topshape ? "" : el.dataset.topshape;
-    go();
-  });
-  document.querySelectorAll("[data-sidechoice]").forEach(el => el.onclick = () => {
-    S.form.sideChoice = S.form.sideChoice === el.dataset.sidechoice ? "" : el.dataset.sidechoice;
-    go();
-  });
-  document.querySelectorAll("[data-sideshape]").forEach(el => el.onclick = () => {
-    S.form.sideShape = S.form.sideShape === el.dataset.sideshape ? "" : el.dataset.sideshape;
-    go();
-  });
-  document.querySelectorAll("[data-cuffshape]").forEach(el => el.onclick = () => {
-    S.form.cuffShape = S.form.cuffShape === el.dataset.cuffshape ? "" : el.dataset.cuffshape;
-    go();
-  });
+  document.querySelectorAll("[data-style]").forEach(el => el.onclick = () => { S.form.tailorType = S.form.tailorType === el.dataset.style ? "" : el.dataset.style; go(); });
+  document.querySelectorAll("[data-topshape]").forEach(el => el.onclick = () => { S.form.topPocketShape = S.form.topPocketShape === el.dataset.topshape ? "" : el.dataset.topshape; go(); });
+  document.querySelectorAll("[data-sidechoice]").forEach(el => el.onclick = () => { S.form.sideChoice = S.form.sideChoice === el.dataset.sidechoice ? "" : el.dataset.sidechoice; go(); });
+  document.querySelectorAll("[data-sideshape]").forEach(el => el.onclick = () => { S.form.sideShape = S.form.sideShape === el.dataset.sideshape ? "" : el.dataset.sideshape; go(); });
+  document.querySelectorAll("[data-cuffshape]").forEach(el => el.onclick = () => { S.form.cuffShape = S.form.cuffShape === el.dataset.cuffshape ? "" : el.dataset.cuffshape; go(); });
+  document.querySelectorAll("[data-toggle]").forEach(el => el.onclick = () => { const k = el.dataset.toggle; S.form[k] = !S.form[k]; go(); });
 
-  document.querySelectorAll("[data-toggle]").forEach(el => el.onclick = () => {
-    const k = el.dataset.toggle;
-    S.form[k] = !S.form[k];
-    go();
-  });
+  $("#btn_save_invoice").onclick = () => saveInvoice(false);
+  $("#btn_save_print").onclick = () => saveInvoice(true);
+}
 
-  $("#btn_save_invoice").onclick = async () => {
-    if (!S.form.customerName.trim()) {
-      S.msg = "يرجى كتابة اسم العميل قبل الحفظ";
-      return go();
-    }
-    try {
-      if (lockedOffline()) throw new Error("تجاوزت مدة العمل دون اتصال (3 أيام). اتصل بالإنترنت");
-      const n = Math.max(1, parseInt(S.form.qty) || 1);
-      const fam = S.form.familyName.trim() || (n >= FAM_MIN ? S.form.customerName.trim() + " (أسرة)" : "");
-      addDoc(collection(db, "shops", S.shopId, "invoices"), {
-        ...S.form, familyName: fam, famCode: fam ? "F" + hash(fam) : "",
-        custCode: "C" + S.form.phone.replace(/\D/g, ""),
-        pieces: Array.from({ length: n }, (_, i) => ({ code: "P" + S.form.invNum + "-" + (i + 1), stage: "قص" })),
-        stage: "قص", createdBy: S.user.uid, createdByName: myName(), createdAt: serverTimestamp()
-      }).catch(fail);
-      if (S.form.fabricName.trim() && S.form.catalogNum.trim()) {
-        if (!S.fabrics.some(x => x.name === S.form.fabricName.trim())) {
-          S.fabrics.push({ name: S.form.fabricName.trim(), cat: S.form.catalogNum.trim() });
-        }
-      }
-      const nextNum = S.form.invNum + 1;
-      S.form = freshForm();
-      S.form.invNum = nextNum;
-      S.msg = "";
-      S.tab = "list";
-      go();
-    } catch (e) { fail(e); }
-  };
+async function saveInvoice(shouldPrint) {
+  if (!S.form.customerName.trim()) { S.msg = "يرجى كتابة اسم العميل قبل الحفظ"; return go(); }
+  try {
+    if (lockedOffline()) throw new Error("تجاوزت مدة العمل دون اتصال (3 أيام). اتصل بالإنترنت");
+    const n = Math.max(1, parseInt(S.form.qty) || 1);
+    const fam = S.form.familyName.trim() || (n >= FAM_MIN ? S.form.customerName.trim() + " (أسرة)" : "");
+    const nextNum = Number(S.form.invNum) + 1;
+    const payload = {
+      ...S.form, familyName: fam, famCode: fam ? "F" + hash(fam) : "",
+      custCode: "C" + S.form.phone.replace(/\D/g, ""),
+      pieces: Array.from({ length: n }, (_, i) => ({ code: "P" + S.form.invNum + "-" + (i + 1), stage: "قص" })),
+      stage: "قص", printed: false, createdBy: S.user.uid, createdByName: myName(), createdAt: serverTimestamp()
+    };
+    const ref = await addDoc(collection(db, "shops", S.shopId, "invoices"), payload);
+    const saved = { ...payload, id: ref.id, createdAt: new Date() };
+    if (S.form.fabricName.trim() && S.form.catalogNum.trim() && !S.fabrics.some(x => x.name === S.form.fabricName.trim())) S.fabrics.push({ name: S.form.fabricName.trim(), cat: S.form.catalogNum.trim() });
+    S.form = freshForm(); S.form.invNum = nextNum; S.msg = ""; S.tab = "list"; S.customerView = "unprinted"; go();
+    if (shouldPrint) setTimeout(() => printCustomerOrders([saved], async () => { await updateDoc(doc(db, "shops", S.shopId, "invoices", ref.id), { printed: true, printedAt: serverTimestamp() }); }), 150);
+  } catch (e) { fail(e); }
 }
 
 const C39 = {"0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw","5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn","C":"wnwnnwnnn","F":"nnwnwwnnn","P":"nnwnwnnwn","-":"nwnnnnwnw","*":"nwnnwnwnn"};
@@ -1104,9 +1112,10 @@ function barcode(t) {
   return `<svg viewBox="0 0 ${x} 40" width="${Math.min(Math.round(x * 1.6), 200)}" height="40" preserveAspectRatio="none" style="display:block;margin:2px auto" fill="#000">${o}</svg>`;
 }
 
-const LBL = {tailorType:"نوع التفصيل",qty:"العدد",fabricName:"القماش",catalogNum:"الكتلوج",len:"الطول",shoulder:"الكتف",hand:"طول اليد",chest:"صدر",waist:"وسط",neck:"الرقبة",cuff:"الكبك",mufsal:"مفصل",doorWidth:"وسع الدور",doorHem:"كفة الدور",measureNote:"ملاحظة مقاس",zipperHidden:"سحاب مخفي",zipperVisible:"سحاب باين",pocketHidden:"جبزور مخفي",pocketVisible:"جبزور بائن",pocketFrame:"جبزور برواز",pocketNotes:"ملاحظات الجيوب",jabzoorNote:"ملاحظة الجبزور",pocketNote:"ملاحظة جيب",sewingDoubleJeans:"دبل جينز",sewingMabroom:"مبروم",topPocketShape:"شكل الجيب العلوي",sideChoice:"الجيب الجانبي",sideShape:"شكل الجانبي",snapCatalogNum:"كتلوج الكبس",snapNum:"رقم الكبس",buttonsChk:"أزرار",tarkeeba1:"1 تركيبة",collarFlapNormal:"قلاب عادي",collarFlapFrench:"قلاب فرنسي",collarFlapRound:"قلاب مدور",collarPlain:"رقبة سادة",collarChinese:"رقبة صيني",collarNeck:"رقبة",handJabzoor:"جبزور يد",cuffStuffed:"كبك حشوه",cuffPlain:"كبك سادة",halfSleeve:"نص كم",cuffFabric:"كبك قماش",cuffShape:"شكل الكبك",deliveryNote:"ملاحظة الاستلام"};
+const LBL = {tailorType:"نوع التفصيل",qty:"العدد",fabricName:"القماش",catalogNum:"الكتلوج",len:"الطول",shoulder:"الكتف",hand:"طول اليد",chest:"صدر",waist:"وسط",neck:"الرقبة",cuff:"الكبك",mufsal:"مفصل",doorWidth:"وسع الدور",doorHem:"كفة الدور",measureNote:"ملاحظة مقاس",zipperHidden:"سحاب مخفي",zipperVisible:"سحاب باين",pocketHidden:"جبزور مخفي",pocketVisible:"جبزور بائن",pocketFrame:"جبزور برواز",pocketNotes:"ملاحظات الجيوب",jabzoorNote:"ملاحظة الجبزور",pocketNote:"ملاحظة جيب",sewingDoubleJeans:"دبل جينز",sewingMabroom:"مبروم",topPocketShape:"شكل الجيب العلوي",sideChoice:"الجيب الجانبي",sideShape:"شكل الجانبي",snapCatalogNum:"كتلوج الكبس",snapNum:"رقم الكبس",buttonsChk:"أزرار",tarkeeba1:"1 تركيبة",collarFlapNormal:"قلاب عادي",collarFlapFrench:"قلاب فرنسي",collarFlapRound:"قلاب مدور",collarPlain:"رقبة سادة",collarChinese:"رقبة صيني",collarNeck:"رقبة",handJabzoor:"جبزور يد",cuffStuffed:"كبك حشوه",cuffPlain:"كبك سادة",halfSleeve:"نص كم",cuffFabric:"كبك قماش",cuffShape:"شكل الكبك"};
+const TOP_SHAPE_AR = { muraaba:"مربع", aadi:"عادي", musaddas:"مسدس", mudiri:"مديري" };
 const detailsHtml = inv => `<table class="tbl" style="margin-top:6px">` + Object.entries(LBL).filter(([k]) => inv[k] !== "" && inv[k] !== false && inv[k] != null)
-  .map(([k, l]) => `<tr><td class="grey-cell" style="width:40%">${l}</td><td>${inv[k] === true ? "✓" : esc(inv[k])}</td></tr>`).join("") + `</table>`;
+  .map(([k, l]) => `<tr><td class="grey-cell" style="width:40%">${l}</td><td>${inv[k] === true ? "✓" : esc(k === "topPocketShape" ? (TOP_SHAPE_AR[inv[k]] || inv[k]) : inv[k])}</td></tr>`).join("") + `</table>` + (inv.modelPhoto ? `<div style="text-align:center;margin-top:8px"><b>صورة الموديل</b><br><img src="${inv.modelPhoto}" style="max-width:100%;max-height:220px;object-fit:contain"></div>` : "");
 
 const head = inv => `<h2 style="text-align:center">${esc(S.shop?.name || "")}</h2><div>فاتورة رقم: <b>${esc(inv.invNum)}</b> — العميل: <b>${esc(inv.customerName)}</b>${canMoney() ? ` — هاتف: <span dir="ltr">${esc(inv.phone)}</span>` : ""}</div>`;
 const finHtml = inv => `<div class="pg">${head(inv)}<table class="tbl" style="margin-top:8px">${[["القماش", inv.fabricName], ["الكتلوج", inv.catalogNum], ["نوع التفصيل", inv.tailorType], ["الكمية", inv.qty || pcs(inv).length], ["تاريخ التسليم", inv.deliveryDate], ["المبلغ الإجمالي", inv.total], ["المدفوع", inv.paid], ["المتبقي", inv.remaining]].map(([a, b]) => `<tr><td class="grey-cell">${a}</td><td>${esc(b || "")}</td></tr>`).join("")}</table></div>`;
@@ -1114,11 +1123,18 @@ const prodHtml = inv => pcs(inv).map(p => `<div class="pg">${head(inv)}<div styl
 const lblHtml = inv => [...pcs(inv).map(p => [p.code, inv.customerName]), inv.custCode && [inv.custCode, "باركود العميل: " + inv.customerName], inv.famCode && [inv.famCode, "باركود الأسرة: " + inv.familyName]].filter(Boolean)
   .map(([c, n]) => `<div style="display:inline-block;border:1px dashed #000;padding:6px;margin:4px;text-align:center">${barcode(c)}<div dir="ltr"><b>${esc(c)}</b></div><div>${esc(n)}</div></div>`).join("");
 const backupHtml = () => S.invoices.map(i => finHtml(i) + prodHtml(i)).join("");
-function printDoc(html) {
+function printDoc(html, afterPrint) {
   let pa = $("#pa"); if (!pa) { pa = document.createElement("div"); pa.id = "pa"; document.body.appendChild(pa); }
   pa.innerHTML = html; document.body.classList.add("printing");
-  window.onafterprint = () => document.body.classList.remove("printing");
-  setTimeout(() => window.print(), 80);
+  window.onafterprint = () => {
+    document.body.classList.remove("printing"); window.onafterprint = null;
+    if (afterPrint && confirm("هل تمت الطباعة بنجاح؟")) afterPrint();
+  };
+  setTimeout(() => window.print(), 100);
+}
+function printCustomerOrders(invoices, afterPrint) {
+  const html = invoices.slice().sort((a,b) => (Number(a.invNum)||0)-(Number(b.invNum)||0)).map(inv => prodHtml(inv)).join("");
+  printDoc(html, afterPrint);
 }
 
 function gate() {
@@ -1200,15 +1216,50 @@ function invCard(inv) {
 }
 function bindInvoices() {
   document.querySelectorAll("[data-adv]").forEach(b => b.onclick = () => { const [id, code] = b.dataset.adv.split("|"); advance(id, code); });
-  document.querySelectorAll("[data-pr]").forEach(b => b.onclick = () => { const [k, id] = b.dataset.pr.split("|"), inv = S.invoices.find(i => i.id === id); printDoc(k === "fin" ? finHtml(inv) : k === "prod" ? prodHtml(inv) : lblHtml(inv)); });
+  document.querySelectorAll("[data-pr]").forEach(b => b.onclick = () => {
+    const [k, id] = b.dataset.pr.split("|"), inv = S.invoices.find(i => i.id === id);
+    printDoc(k === "fin" ? finHtml(inv) : k === "prod" ? prodHtml(inv) : lblHtml(inv), k === "prod" ? async () => {
+      await updateDoc(doc(db, "shops", S.shopId, "invoices", id), { printed: true, printedAt: serverTimestamp() });
+    } : null);
+  });
+  document.querySelectorAll("[data-cview]").forEach(b => b.onclick = () => { S.customerView = b.dataset.cview; go(); });
+  document.querySelectorAll("[data-print-customer]").forEach(b => b.onclick = () => {
+    const ids = b.dataset.printCustomer.split(","), items = S.invoices.filter(i => ids.includes(i.id));
+    printCustomerOrders(items, async () => {
+      await Promise.all(items.map(i => updateDoc(doc(db, "shops", S.shopId, "invoices", i.id), { printed: true, printedAt: serverTimestamp() })));
+    });
+  });
   const q = $("#q"); if (q) q.onchange = () => { S.q = q.value; go(); };
 }
 
+function customerGroups() {
+  const groups = new Map();
+  S.invoices.forEach(inv => {
+    const key = (inv.phone || "").replace(/\D/g, "") || (inv.customerName || "").trim().toLowerCase();
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(inv);
+  });
+  return [...groups.values()].map(items => ({
+    items,
+    name: items[0].customerName || "عميل بدون اسم",
+    phone: items[0].phone || "",
+    oldest: Math.min(...items.map(i => i.createdAt?.toMillis ? i.createdAt.toMillis() : (i.createdAt?.seconds ? i.createdAt.seconds*1000 : 0))),
+    oldestUnprinted: Math.min(...items.filter(i => !(i.printed === true || i.printedAt)).map(i => i.createdAt?.toMillis ? i.createdAt.toMillis() : (i.createdAt?.seconds ? i.createdAt.seconds*1000 : 0))),
+    newestPrint: Math.max(...items.map(i => i.printedAt?.toMillis ? i.printedAt.toMillis() : (i.printedAt?.seconds ? i.printedAt.seconds*1000 : 0))),
+    allPrinted: items.every(i => i.printed === true || !!i.printedAt)
+  }));
+}
 function viewList() {
   const ws = WORKER_STAGE[S.me.role], q = (S.q || "").trim().toLowerCase();
-  let rows = S.invoices.filter(i => !ws || pcs(i).some(p => p.stage === ws));
-  if (q) rows = rows.filter(i => [i.customerName, i.phone, i.invNum, i.custCode, i.familyName, i.famCode, ...pcs(i).map(p => p.code)].join(" ").toLowerCase().includes(q));
-  return `<div class="auth-card no-print"><input id="q" placeholder="بحث: اسم العميل / هاتف / رقم فاتورة / باركود قطعة أو عميل أو أسرة" value="${esc(S.q || "")}"></div>` + (rows.map(invCard).join("") || `<div class="auth-card"><p>لا توجد نتائج.</p></div>`);
+  let groups = customerGroups().filter(g => !ws || g.items.some(i => pcs(i).some(p => p.stage === ws)));
+  groups = groups.filter(g => !q || [g.name,g.phone,...g.items.flatMap(i => [i.invNum,i.custCode,i.familyName,...pcs(i).map(p=>p.code)])].join(" ").toLowerCase().includes(q));
+  groups = groups.filter(g => S.customerView === "printed" ? g.allPrinted : !g.allPrinted);
+  groups.sort((a,b) => S.customerView === "printed" ? b.newestPrint-a.newestPrint : a.oldestUnprinted-b.oldestUnprinted);
+  return `<div class="auth-card no-print"><input id="q" placeholder="بحث: اسم العميل / هاتف / رقم فاتورة / باركود" value="${esc(S.q || "")}"></div>
+    <div class="customer-subtabs no-print"><button data-cview="unprinted" class="${S.customerView !== "printed" ? "active" : ""}">لم تتم طباعتهم (${customerGroups().filter(g=>!g.allPrinted).length})</button><button data-cview="printed" class="${S.customerView === "printed" ? "active" : ""}">تمت طباعتهم (${customerGroups().filter(g=>g.allPrinted).length})</button></div>`
+    + (groups.map(g => `<div class="inv-card"><div class="inv-card-top"><b>${esc(g.name)}</b><span class="badge-stage">${g.items.length} فاتورة</span></div><div style="font-size:11px;margin:4px 0" dir="ltr">${esc(g.phone)}</div>
+      ${g.items.slice().sort((a,b)=>(Number(a.invNum)||0)-(Number(b.invNum)||0)).map(i=>`<div class="pc-row"><span>فاتورة #${esc(i.invNum)} — ${esc(i.fabricName||"")} ${i.catalogNum?"• كتالوج "+esc(i.catalogNum):""}</span><span>${i.printed||i.printedAt?"تمت الطباعة":"لم تطبع"}</span></div>`).join("")}
+      <button class="btn-gold no-print" data-print-customer="${esc(g.items.map(i=>i.id).join(","))}">🖨️ طباعة جميع المقاسات والطلبات</button></div>`).join("") || `<div class="auth-card"><p>لا توجد أسماء في هذا التبويب.</p></div>`);
 }
 function viewScan() {
   const sc = S.scanned && S.invoices.find(i => i.id === S.scanned.id);
