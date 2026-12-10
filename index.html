@@ -1,1596 +1,1341 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>شمس الجزيره - نظام إدارة التفصيل والمخزون</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نظام فواتير التفصيل</title>
 <style>
-  :root {
-    --primary: #1e293b;
-    --accent: #b45309;
-    --accent-light: #fef3c7;
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --success: #15803d;
-    --success-bg: #dcfce7;
-    --danger: #b91c1c;
-    --danger-bg: #fee2e2;
-  }
+:root {
+  --gold-top: #b8862d;
+  --gold-dark: #8c6216;
+  --gold-light: #e5c377;
+  --gold-btn: #c6a02e;
+  --gold-bg: #fcf6e3;
+  --gold-txt: #7d5905;
+  --dark-sec: #1e293b;
+  --dark-grad: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  --gold-grad: linear-gradient(135deg, #b8862d 0%, #d4a341 50%, #9e6f1c 100%);
+  --grey-hdr: #e2e8f0;
+  --sub-grey: #f1f5f9;
+  --sub-lbl: #475569;
+  --bdr: #cbd5e1;
+  --dark-bdr: #334155;
+  --ink: #0f172a;
+  --bg: #eef2f6;
+  --card: #ffffff;
+  --err: #dc2626;
+  --ok: #15803d;
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.1);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Noto Sans Arabic", "Cairo", "Tahoma", system-ui, -apple-system, sans-serif;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  font-size: 12px;
+  line-height: 1.45;
+}
+main { max-width: 740px; margin: 0 auto; padding: 8px; }
 
-  body.theme-royal {
-    --primary: #172554;
-    --accent: #1d4ed8;
-    --accent-light: #dbeafe;
-    --bg: #eff6ff;
-  }
+.nav-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--dark-grad); color: #fff; padding: 10px 14px; border-radius: 10px;
+  margin-bottom: 8px; box-shadow: var(--shadow-sm); border-bottom: 2px solid var(--gold-top);
+}
+.nav-bar .title { font-size: 14.5px; font-weight: 800; color: #f8d468; letter-spacing: 0.2px; }
+.nav-bar .role-tag {
+  background: rgba(184, 134, 45, 0.25); color: #fde68a; border: 1px solid rgba(253, 230, 138, 0.4);
+  padding: 2px 9px; border-radius: 20px; font-size: 10.5px; font-weight: 700; margin-right: 8px;
+}
+.nav-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; }
+.nav-tabs button {
+  flex: 1; padding: 9px 10px; border: 1px solid var(--bdr); background: #fff; color: var(--ink);
+  font-family: inherit; font-weight: 800; font-size: 12px; border-radius: 8px; cursor: pointer;
+  white-space: nowrap; box-shadow: var(--shadow-sm); transition: all 0.18s ease;
+}
+.nav-tabs button.active {
+  background: var(--gold-grad); color: #fff; border-color: var(--gold-dark);
+  box-shadow: 0 3px 10px rgba(184, 134, 45, 0.3);
+}
+.btn-sm {
+  background: rgba(255,255,255,0.08); color: #f8fafc; border: 1px solid rgba(255,255,255,0.25);
+  padding: 5px 11px; border-radius: 6px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.btn-sm:hover { background: rgba(255,255,255,0.16); }
 
-  body.theme-emerald {
-    --primary: #064e3b;
-    --accent: #047857;
-    --accent-light: #d1fae5;
-    --bg: #ecfdf5;
-  }
+.auth-card {
+  background: #fff; border: 1px solid var(--bdr); border-top: 3px solid var(--gold-top);
+  border-radius: 12px; padding: 16px; margin: 10px 0; box-shadow: var(--shadow-md);
+}
+.auth-card h3 { margin: 0 0 10px; font-size: 15.5px; color: var(--gold-txt); font-weight: 800; }
+.auth-card label { display: block; font-size: 11.5px; font-weight: 800; color: var(--sub-lbl); margin-top: 9px; }
+.auth-card input, .auth-card select {
+  width: 100%; padding: 9px 10px; border: 1px solid var(--bdr); border-radius: 7px;
+  font-family: inherit; font-size: 13px; margin-top: 4px; background: #f8fafc; transition: border-color 0.15s;
+}
+.auth-card input:focus, .auth-card select:focus {
+  outline: none; border-color: var(--gold-top); background: #fff;
+}
+.btn-gold {
+  width: 100%; background: var(--gold-grad); color: #fff; border: 0; padding: 11px;
+  border-radius: 8px; font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer;
+  margin-top: 12px; box-shadow: 0 4px 12px rgba(184, 134, 45, 0.32); transition: transform 0.12s;
+}
+.btn-gold:active { transform: scale(0.99); }
+.btn-dark {
+  width: 100%; background: var(--dark-grad); color: #fff; border: 0; padding: 10px;
+  border-radius: 8px; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 9px;
+}
+.err-box {
+  background: #fef2f2; color: var(--err); border: 1px solid #fecaca; padding: 8px 12px;
+  border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 8px;
+}
 
-  body.theme-dark {
-    --primary: #090d16;
-    --accent: #d97706;
-    --accent-light: #451a03;
-    --bg: #0f172a;
-    --card: #1e293b;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --border: #334155;
-  }
+.sheet-wrap {
+  background: var(--card);
+  border: 2px solid var(--dark-bdr);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.sheet-top-bar {
+  background: var(--gold-grad);
+  color: #fff;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 8px 10px;
+  letter-spacing: 0.3px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+.sheet-sub-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1.5px solid var(--bdr);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+.inv-box {
+  font-size: 11.5px; font-weight: 800; color: var(--ink); white-space: nowrap;
+  background: #fff; border: 1px solid var(--bdr); padding: 4px 8px; border-radius: 6px;
+}
+.inv-box span { color: var(--err); font-size: 14px; margin-right: 4px; }
+.shop-title-box { text-align: center; flex: 1; }
+.shop-title-main { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+.shop-title-sub { font-size: 10.5px; font-weight: 700; color: var(--sub-lbl); }
+.print-btn {
+  background: var(--dark-grad);
+  color: #fde68a;
+  border: 1px solid var(--gold-top);
+  padding: 5px 11px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
 
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Tahoma, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 70px; transition: background 0.2s, color 0.2s; }
+.sec-hdr {
+  background: var(--dark-grad);
+  color: #f8fafc;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 5px 8px;
+  text-align: center;
+  border-top: 1px solid var(--gold-top);
+  border-bottom: 1px solid var(--dark-bdr);
+}
 
-  /* Header & Navigation */
-  .top-header {
-    background: var(--primary); color: #fff; padding: 12px 16px;
-    display: flex; justify-content: space-between; align-items: center;
-    position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-  }
-  .shop-brand { display: flex; align-items: center; gap: 10px; }
-  .shop-brand h1 { margin: 0; font-size: 1.1rem; font-weight: 800; }
-  .role-badge {
-    background: var(--accent); color: #fff; padding: 3px 10px;
-    border-radius: 999px; font-size: 0.75rem; font-weight: 700;
-  }
-  .btn-logout {
-    background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3);
-    padding: 5px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer;
-  }
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.tbl td, .tbl th {
+  border: 1px solid var(--bdr);
+  padding: 3px 2px;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 9.5px;
+  font-weight: 700;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.grey-cell {
+  background: linear-gradient(180deg, #eef2f6 0%, #e2e8f0 100%);
+  color: var(--ink);
+  font-size: 9.5px;
+  font-weight: 800;
+}
+.sub-grey-cell {
+  background: var(--sub-grey);
+  color: var(--ink);
+  font-size: 9px;
+  font-weight: 800;
+}
+.cell-inp {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink);
+  padding: 4px 2px;
+  outline: none;
+  min-width: 0;
+  transition: background-color 0.15s;
+}
+.cell-inp:focus { background: var(--gold-bg); }
 
-  .nav-tabs {
-    display: flex; overflow-x: auto; background: var(--card); border-bottom: 1px solid var(--border);
-    padding: 6px 8px; gap: 6px; position: sticky; top: 52px; z-index: 40;
-  }
-  .nav-tab {
-    white-space: nowrap; padding: 8px 14px; border-radius: 8px; border: 1px solid transparent;
-    background: rgba(148,163,184,0.14); color: var(--text); font-weight: 700; font-size: 0.85rem; cursor: pointer;
-  }
-  .nav-tab.active {
-    background: var(--accent); color: #fff; border-color: var(--accent);
-  }
+.qty-compact-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 3px 6px;
+}
+.qty-compact-inp {
+  width: 48px;
+  border: 1.5px solid var(--gold-top);
+  border-radius: 6px;
+  background: #fffdf7;
+  text-align: center;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink);
+  padding: 3px 4px;
+  outline: none;
+}
 
-  .container { max-width: 960px; margin: 14px auto; padding: 0 12px; }
-  .section { display: none; }
-  .section.active { display: block; }
+.dash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dash-box { background: var(--gold-bg); border: 1px solid var(--gold-btn); border-radius: 8px; padding: 8px; text-align: center; font-weight: 800; }
+.dash-box b { display: block; font-size: 20px; color: var(--gold-txt); }
+.pc-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 2px; border-top: 1px dashed var(--bdr); font-size: 11.5px; }
+.pc-row.hl { background: var(--gold-bg); }
+.btn-sm.dk { background: var(--dark-grad); color: #fde68a; }
+#pa { display: none; }
+.pg { page-break-after: always; padding: 8px; }
+@media print { body.printing #app { display: none !important; } body.printing #pa { display: block; direction: rtl; } }
+.chk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--dark-bdr);
+  background: #fff;
+  color: var(--dark-bdr);
+  font-size: 12px;
+  font-weight: 800;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  transition: all 0.12s;
+}
+.chk-btn.on {
+  background: var(--gold-grad);
+  border-color: var(--gold-dark);
+  color: #fff;
+}
+.opt-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 3px;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.opt-cell:hover, .zip-row:hover, .shape-4-item:hover, .side-3-item:hover, .cuff-top-item:hover, .cuff-shape-item:hover {
+  background-color: #fffdf5;
+}
 
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-  }
-  .card-header {
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    border-bottom: 2px solid var(--accent-light); padding-bottom: 10px; margin-bottom: 14px;
-  }
-  .card-title { margin: 0; font-size: 1rem; font-weight: 800; color: var(--text); }
+.row-15-17 {
+  display: grid;
+  grid-template-columns: 36% 36% 28%;
+  border-bottom: 1px solid var(--bdr);
+}
+.col-box { border-left: 1px solid var(--bdr); }
+.col-box:last-child { border-left: 0; }
 
-  /* Grid & Form Inputs */
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.zip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--bdr);
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.zip-row:last-child { border-bottom: 0; }
 
-  .form-group { display: flex; flex-direction: column; gap: 4px; }
-  label { font-size: 0.82rem; font-weight: 700; color: var(--text); }
-  input, select, textarea {
-    width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
-    font-size: 0.92rem; background: var(--card); color: var(--text);
-  }
-  input:focus, select:focus, textarea:focus {
-    outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(180,83,9,0.15);
-  }
+.pocket-notes-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--bdr);
+}
 
-  /* Pill Options */
-  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
-  .pill-btn {
-    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
-    background: rgba(148,163,184,0.12); color: var(--text); font-size: 0.82rem; font-weight: 700; cursor: pointer;
-  }
-  .pill-btn.active {
-    background: var(--primary); color: #fff; border-color: var(--primary);
-  }
+.shapes-4-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.shape-4-item {
+  border-left: 1px solid var(--bdr);
+  border-bottom: 1px solid var(--bdr);
+  padding: 5px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  cursor: pointer;
+}
+.shape-4-item:last-child { border-left: 0; }
+.shape-4-lbl { font-size: 9.5px; font-weight: 800; white-space: nowrap; }
 
-  /* Buttons */
-  .btn {
-    padding: 10px 16px; border-radius: 8px; border: none; font-weight: 800;
-    font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center;
-    justify-content: center; gap: 6px; text-decoration: none;
-  }
-  .btn-primary { background: var(--accent); color: #fff; }
-  .btn-secondary { background: var(--primary); color: #fff; }
-  .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-  .btn-danger { background: var(--danger); color: #fff; }
-  .btn-success { background: var(--success); color: #fff; }
-  .action-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.sides-3-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.side-3-item {
+  border-left: 1px solid var(--bdr);
+  border-bottom: 1px solid var(--bdr);
+  padding: 5px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+.side-3-item:last-child { border-left: 0; }
 
-  /* Alerts & Yardage Box */
-  .yard-box {
-    background: rgba(245,158,11,0.1); border: 1px solid #f59e0b; border-radius: 10px;
-    padding: 12px; margin-top: 12px;
-  }
-  .stock-alert-danger {
-    background: var(--danger-bg); color: var(--danger); border: 2px solid var(--danger);
-    padding: 12px 14px; border-radius: 10px; font-weight: 900; font-size: 1rem;
-    margin-top: 10px; display: none; text-align: center;
-  }
-  .stock-ok {
-    background: var(--success-bg); color: var(--success); border: 1px solid #86efac;
-    padding: 8px 12px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; margin-top: 8px;
-  }
+.cuff-top-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--bdr);
+}
+.cuff-top-item {
+  border-left: 1px solid var(--bdr);
+  border-bottom: 1px solid var(--bdr);
+  padding: 5px 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cuff-top-item:nth-child(3n) { border-left: 0; }
 
-  /* Tables & Cards List */
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: right; }
-  th { background: rgba(148,163,184,0.16); font-weight: 800; color: var(--text); }
+.cuff-shapes-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.cuff-shape-item {
+  border-left: 1px solid var(--bdr);
+  padding: 5px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.cuff-shape-item:last-child { border-left: 0; }
 
-  .invoice-item {
-    border: 1px solid var(--border); border-radius: 10px; padding: 12px;
-    margin-bottom: 10px; background: var(--card);
-  }
-  .invoice-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: var(--muted); }
+.sheet-footer {
+  background: var(--dark-grad);
+  color: #fde68a;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 6px 8px;
+  border-top: 1px solid var(--gold-top);
+}
 
-  /* Delivery / Pickup Modal Card */
-  .pickup-card {
-    border: 2px solid var(--primary); border-radius: 14px; padding: 18px;
-    background: var(--card); margin-top: 12px;
-  }
-  .big-amount { font-size: 1.5rem; font-weight: 900; }
-  .rem-due { color: var(--danger); font-size: 1.7rem; font-weight: 900; }
-  .rem-clear { color: var(--success); font-size: 1.5rem; font-weight: 900; }
+.inv-card {
+  background: #fff; border: 1px solid var(--bdr); border-right: 4px solid var(--gold-top);
+  border-radius: 10px; padding: 12px; margin-bottom: 9px; box-shadow: var(--shadow-sm);
+}
+.inv-card-top { display: flex; justify-content: space-between; align-items: center; }
+.badge-stage {
+  background: var(--gold-bg); color: var(--gold-txt); border: 1px solid var(--gold-btn);
+  padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 800;
+}
 
-  /* Developer & Agreement Box */
-  .dev-card {
-    border: 1px solid var(--border); border-radius: 12px; padding: 14px;
-    background: rgba(148,163,184,0.08); margin-bottom: 14px;
-  }
-  .agreement-box {
-    border: 1px solid var(--border); border-radius: 10px; padding: 14px;
-    background: rgba(148,163,184,0.06); max-height: 360px; overflow-y: auto;
-    font-size: 0.85rem; line-height: 1.7;
-  }
-
-  /* Print Styles */
-  #printArea { display: none; }
-  @media print {
-    body > *:not(#printArea) { display: none !important; }
-    #printArea {
-      display: block !important; width: 100%; direction: rtl;
-      color: #000; background: #fff; font-size: 13px;
-    }
-    .no-print { display: none !important; }
-  }
-  .print-sheet {
-    border: 2px solid #000; padding: 14px; margin-bottom: 16px; page-break-after: always;
-  }
-  .barcode-sticker {
-    border: 2px dashed #000; padding: 10px; margin-top: 12px;
-    display: flex; justify-content: space-between; align-items: center; background: #fafafa;
-  }
-  .barcode-bars {
-    font-family: 'Courier New', monospace; font-weight: 900; font-size: 1.15rem;
-    letter-spacing: 2px; border: 1px solid #000; padding: 4px 10px; background: #fff;
-  }
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  main { max-width: 100%; padding: 0; }
+  .sheet-wrap { border: 1.5px solid #000; border-radius: 0; box-shadow: none; }
+}
 </style>
 </head>
 <body>
+<main id="app"></main>
 
-<header class="top-header no-print">
-  <div class="shop-brand">
-    <h1 id="headerShopName">شمس الجزيره</h1>
-    <span class="role-badge" id="headerRoleBadge">المدير الرئيسي</span>
-  </div>
-  <div style="display:flex; gap:8px; align-items:center;">
-    <select id="activeUserRole" onchange="switchRole(this.value)" style="width:auto; padding:4px 8px; font-size:0.78rem; font-weight:700; color:#0f172a; background:#fff;">
-      <option value="admin">المدير الرئيسي</option>
-      <option value="full_supervisor">مشرف (صلاحيات كاملة)</option>
-      <option value="piece_cutter">قصاص قطع (من الطاقة)</option>
-      <option value="cutter">قصاص (قص الثوب)</option>
-      <option value="tailor">خياط</option>
-      <option value="ironer">كاوية (كي وباركود تسليم)</option>
-      <option value="mobashir">مباشر / مزرر</option>
-    </select>
-    <button class="btn-logout" onclick="resetDemoData()">إعادة ضبط</button>
-  </div>
-</header>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, collection, query, orderBy, limit, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-<nav class="nav-tabs no-print" id="mainNav">
-  <button class="nav-tab active" data-tab="invoiceTab" onclick="openTab('invoiceTab')">فاتورة التفصيل</button>
-  <button class="nav-tab" data-tab="unprintedTab" onclick="openTab('unprintedTab')">لم يتم طباعتهم (<span id="countUnprinted">0</span>)</button>
-  <button class="nav-tab" data-tab="printedTab" onclick="openTab('printedTab')">قد تم طباعتهم (<span id="countPrinted">0</span>)</button>
-  <button class="nav-tab" data-tab="customersTab" onclick="openTab('customersTab')">الزبائن</button>
-  <button class="nav-tab" data-tab="fabricsTab" onclick="openTab('fabricsTab')">الأقمشة والكتلوجات</button>
-  <button class="nav-tab" data-tab="barcodeTab" onclick="openTab('barcodeTab')">مسح الباركود والتسليم</button>
-  <button class="nav-tab" data-tab="supervisorsTab" onclick="openTab('supervisorsTab')">المشرفون والصلاحيات</button>
-  <button class="nav-tab" data-tab="settingsTab" onclick="openTab('settingsTab')">الإعدادات</button>
-</nav>
+const app = initializeApp({
+  apiKey: "AIzaSyA62nNKgadzolXp2oQD86n2NQPxDnC5m8o",
+  authDomain: "tailor-app-a8f2a.firebaseapp.com",
+  projectId: "tailor-app-a8f2a",
+  storageBucket: "tailor-app-a8f2a.firebasestorage.app",
+  messagingSenderId: "90012770575",
+  appId: "1:90012770575:web:0e745334345db570aede7a"
+});
+const auth = getAuth(app), db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
 
-<div class="container">
+const ROLES = {
+  owner: "المدير الرئيسي",
+  supervisor: "مشرف",
+  direct: "مباشر",
+  cutter: "قصاص",
+  piece: "قصاص قطع",
+  tailor: "خياط",
+  button: "مزرر",
+  iron: "كاوية",
+  sticker: "مسؤول ملصقات"
+};
+const JOIN_ROLES = Object.keys(ROLES).filter(r => r !== "owner");
+const STAGES = ["جديد", "قص", "خياطة", "تزرير", "كوي", "جاهز", "مسلّم"];
+const WORKER_STAGE = { cutter: "قص", piece: "قص", tailor: "خياطة", button: "تزرير", iron: "كوي" };
 
-  <!-- 1. TAB: INVOICE / TAILORING FORM -->
-  <section id="invoiceTab" class="section active">
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">فاتورة تفصيل جديدة — رقم #<span id="nextInvoiceNum">1</span></h2>
-        <div style="text-align:left; font-size:0.8rem; color:var(--muted); font-weight:700;">
-          <div id="formattedSystemDate"></div>
-          <div id="liveClock"></div>
-        </div>
-      </div>
+const DEFAULT_FABRICS = [
+  { name: "سميراميس ياباني", cat: "CAT-101" },
+  { name: "ريتشي سوبر", cat: "CAT-102" },
+  { name: "تويوبو ياباني", cat: "CAT-103" },
+  { name: "كوري فاخر", cat: "CAT-104" },
+  { name: "سلك هندي", cat: "CAT-105" },
+  { name: "قطن مصري", cat: "CAT-106" }
+];
 
-      <div class="grid-3">
-        <div class="form-group">
-          <label>اسم العميل *</label>
-          <input type="text" id="custName" placeholder="أدخل اسم العميل">
-        </div>
-        <div class="form-group">
-          <label>رقم الهاتف</label>
-          <input type="tel" id="custPhone" inputmode="numeric" placeholder="77xxxxxxx">
-        </div>
-        <div class="form-group">
-          <label>اسم الأسرة / ملاحظة (اختياري)</label>
-          <input type="text" id="custFamily" placeholder="اسم الأسرة أو ملاحظة">
-        </div>
-      </div>
+const $ = s => document.querySelector(s);
+const app$ = $("#app");
+const esc = t => String(t ?? "").replace(/[&<>" ]/g, c => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+   " : "&quot;",
+  " ": "&#39;"
+}[c]));
 
-      <div class="grid-3" style="margin-top:10px;">
-        <div class="form-group">
-          <label>اسم القماش *</label>
-          <select id="invFabricSelect" onchange="onFabricSelectChange()">
-            <option value="">-- اختر القماش --</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>رقم الكتلوج (الطاقة) *</label>
-          <input type="text" id="invCatalogNum" inputmode="numeric" list="catalogSuggestions" placeholder="مثال: 1" oninput="calculateYardageAndStock()">
-          <datalist id="catalogSuggestions"></datalist>
-        </div>
-        <div class="form-group">
-          <label>العدد (ثوب)</label>
-          <input type="number" id="invQty" inputmode="numeric" min="1" value="1" oninput="calculateYardageAndStock()">
-        </div>
-      </div>
+let S = {
+  user: null, shopId: null, shop: null, me: null, pendingShopSetup: false,
+  tab: "sheet", invoices: [], members: [], fabrics: [...DEFAULT_FABRICS],
+  msg: "", q: "", logs: [], sysShops: null, scanned: null, form: freshForm()
+};
+let unsub = [];
 
-      <!-- Model Photo Upload (Camera or Gallery) -->
-      <div class="card" style="background:rgba(148,163,184,0.07); margin-top:12px; padding:12px;">
-        <label style="display:block; margin-bottom:6px;">صورة الموديل (اختياري — من الكاميرا أو المعرض للزبائن أصحاب الموديلات الخاصة)</label>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-          <label class="btn btn-outline" style="padding:7px 12px; font-size:0.82rem;">
-            التقاط بالكاميرا
-            <input type="file" id="modelPhotoCamera" accept="image/*" capture="environment" style="display:none;" onchange="handleModelPhoto(this)">
-          </label>
-          <label class="btn btn-outline" style="padding:7px 12px; font-size:0.82rem;">
-            اختيار من المعرض
-            <input type="file" id="modelPhotoGallery" accept="image/*" style="display:none;" onchange="handleModelPhoto(this)">
-          </label>
-          <button type="button" class="btn btn-outline" style="padding:7px 12px; font-size:0.82rem;" onclick="clearModelPhoto()">إزالة الصورة</button>
-        </div>
-        <div id="modelPhotoPreviewWrap" style="display:none; margin-top:10px;">
-          <img id="modelPhotoPreview" src="" alt="صورة الموديل" style="max-height:140px; border-radius:8px; border:1px solid var(--border);">
-        </div>
-      </div>
+function freshForm() {
+  return {
+    invNum: 1, total: "", deliveryDate: "", familyName: "", tailorUid: "",
+    customerName: "", phone: "", fabricName: "", catalogNum: "",
+    dueDate: "2027 /   /  ", paid: "", remaining: "", deliveryNote: "",
+    tailorType: "", qty: "",
+    len: "", shoulder: "", hand: "",
+    chest: "", waist: "", neck: "",
+    cuff: "", mufsal: "",
+    doorWidth: "", doorHem: "", measureNote: "",
+    zipperHidden: false, zipperVisible: false,
+    pocketHidden: false, pocketVisible: false, pocketFrame: false,
+    pocketNotes: "", jabzoorNote: "", pocketNote: "",
+    sewingDoubleJeans: false, sewingMabroom: false,
+    topPocketShape: "",
+    sideChoice: "",
+    sideShape: "",
+    snapCatalogNum: "", snapNum: "",
+    buttonsChk: false, tarkeeba1: false,
+    collarFlapNormal: false, collarFlapFrench: false, collarFlapRound: false,
+    collarPlain: false, collarChinese: false, collarNeck: false,
+    handJabzoor: false, cuffStuffed: false, cuffPlain: false, halfSleeve: false, cuffFabric: false,
+    cuffShape: ""
+  };
+}
 
-      <!-- Measurements in Inches -->
-      <h3 style="font-size:0.95rem; font-weight:800; margin:14px 0 8px;">المقاسات بالإنش (الهِنش)</h3>
-      <div class="grid-4">
-        <div class="form-group">
-          <label>الطول (إنش) *</label>
-          <input type="number" step="0.25" id="mLength" inputmode="decimal" placeholder="مثال: 54" oninput="calculateYardageAndStock()">
-        </div>
-        <div class="form-group">
-          <label>العرض من الإبط للإبط (إنش) *</label>
-          <input type="number" step="0.25" id="mChest" inputmode="decimal" placeholder="مثال: 18 أو 23+" oninput="calculateYardageAndStock()">
-        </div>
-        <div class="form-group">
-          <label>طول اليد (إنش) *</label>
-          <input type="number" step="0.25" id="mSleeve" inputmode="decimal" placeholder="مثال: 24" oninput="calculateYardageAndStock()">
-        </div>
-        <div class="form-group">
-          <label>الكتف (إنش)</label>
-          <input type="number" step="0.25" id="mShoulder" inputmode="decimal" placeholder="إنش">
-        </div>
-        <div class="form-group">
-          <label>الرقبة (إنش)</label>
-          <input type="number" step="0.25" id="mNeck" inputmode="decimal" placeholder="إنش">
-        </div>
-        <div class="form-group">
-          <label>الوسع / الدور (إنش)</label>
-          <input type="number" step="0.25" id="mBottom" inputmode="decimal" placeholder="إنش">
-        </div>
-        <div class="form-group">
-          <label>كفة الدور (إلزامية 7 إنش)</label>
-          <input type="number" step="0.25" id="mDoorHem" inputmode="decimal" value="7" readonly style="background:rgba(148,163,184,0.15);">
-        </div>
-        <div class="form-group">
-          <label>المفصل / الكفة (إنش)</label>
-          <input type="number" step="0.25" id="mCuff" inputmode="decimal" placeholder="إنش">
-        </div>
-      </div>
-
-      <!-- Tailoring Options & Arabic Pocket Shapes -->
-      <div class="grid-2" style="margin-top:14px;">
-        <div class="form-group">
-          <label>نوع اليد</label>
-          <div class="pill-group" id="sleeveTypeGroup">
-            <button type="button" class="pill-btn active" data-val="plain" onclick="selectPill('sleeveTypeGroup', this); calculateYardageAndStock();">سادة (+5 إنش عند العرض العريض)</button>
-            <button type="button" class="pill-btn" data-val="cuff" onclick="selectPill('sleeveTypeGroup', this); calculateYardageAndStock();">كبك (+0.5 إنش للخياط)</button>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>شلق / توسيع خاص</label>
-          <div class="pill-group" id="shalaqGroup">
-            <button type="button" class="pill-btn active" data-val="no" onclick="selectPill('shalaqGroup', this); calculateYardageAndStock();">بدون شلق</button>
-            <button type="button" class="pill-btn" data-val="yes" onclick="selectPill('shalaqGroup', this); calculateYardageAndStock();">شلق (إضافة طول اليد والتوابع)</button>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>شكل الجيب العلوي (بالعربي)</label>
-          <select id="topPocketShapeAr">
-            <option value="عادي">عادي</option>
-            <option value="مربع">مربع</option>
-            <option value="مسدس">مسدس</option>
-            <option value="مديري">مديري</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>الجيوب الجانبية والتفاصيل</label>
-          <input type="text" id="pocketNotes" placeholder="مثال: جيبين جانبية + مخفي">
-        </div>
-      </div>
-
-      <!-- Snaps & Numbers -->
-      <div class="grid-3" style="margin-top:12px;">
-        <div class="form-group">
-          <label>كتلوج الكبس</label>
-          <input type="text" id="snapCatalogNum" inputmode="numeric" placeholder="رقم كتلوج الكبس">
-        </div>
-        <div class="form-group">
-          <label>رقم الكبس</label>
-          <input type="text" id="snapNum" inputmode="numeric" placeholder="رقم الكبس">
-        </div>
-        <div class="form-group">
-          <label>الخياط / الملاحظات</label>
-          <input type="text" id="tailorNotes" placeholder="ملاحظات التفصيل">
-        </div>
-      </div>
-
-      <!-- Financials -->
-      <div class="grid-3" style="margin-top:12px;">
-        <div class="form-group">
-          <label>المبلغ الإجمالي</label>
-          <input type="number" id="invTotal" inputmode="decimal" min="0" value="0" oninput="updateRemainingCalc()">
-        </div>
-        <div class="form-group">
-          <label>المدفوع</label>
-          <input type="number" id="invPaid" inputmode="decimal" min="0" value="0" oninput="updateRemainingCalc()">
-        </div>
-        <div class="form-group">
-          <label>المتبقي عليه</label>
-          <input type="number" id="invRemaining" readonly value="0" style="font-weight:800;">
-        </div>
-      </div>
-
-      <!-- Live Yardage Calculation & Stock Validation -->
-      <div class="yard-box">
-        <div class="grid-3" style="align-items:end;">
-          <div class="form-group">
-            <label>الياردات المطلوبة (محسوبة تلقائياً — قابلة للتعديل)</label>
-            <input type="number" step="0.25" id="calcYardsRequired" inputmode="decimal" value="0" oninput="validateStockAgainstInput()">
-          </div>
-          <div class="form-group">
-            <label>الياردات المتبقية في الكتلوج المختار</label>
-            <input type="text" id="availableCatalogYardsDisplay" readonly value="0 ياردة" style="font-weight:800;">
-          </div>
-          <div class="form-group">
-            <label>عرض الطاقة المعتمد</label>
-            <input type="text" id="activeCatalogWidthDisplay" readonly value="58 إنش" style="font-weight:800;">
-          </div>
-        </div>
-        <div id="yardFormulaBreakdown" style="font-size:0.8rem; color:var(--muted); margin-top:8px;"></div>
-        <div id="stockOkBanner" class="stock-ok" style="display:none;">الرصيد كافٍ في الكتلوج وسيُخصم تلقائياً عند الحفظ.</div>
-        <div id="stockDangerBanner" class="stock-alert-danger">لا يوجد قماش كافي في هذا الكتلوج لإتمام المقاس!</div>
-      </div>
-
-      <!-- Save Buttons -->
-      <div class="action-bar">
-        <button type="button" class="btn btn-primary" onclick="saveInvoice(true)">حفظ وطباعة الفاتورة والباركود</button>
-        <button type="button" class="btn btn-secondary" onclick="saveInvoice(false)">حفظ بدون طباعة</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. TAB: UNPRINTED INVOICES -->
-  <section id="unprintedTab" class="section">
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">الفواتير غير المطبوعة (مرتّبة من الأقدم إلى الأحدث حسب التوقيت)</h2>
-      </div>
-      <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
-        يظهر هنا أولاً أقدم طلب لم يُطبع بعد توقيتاً، ليستمر تسلسل الطباعة من بعد آخر شخص تمت طباعته.
-      </p>
-      <div id="unprintedList"></div>
-    </div>
-  </section>
-
-  <!-- 3. TAB: PRINTED INVOICES -->
-  <section id="printedTab" class="section">
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">الفواتير المطبوعة (مرتّبة من الأحدث إلى الأقدم)</h2>
-      </div>
-      <div id="printedList"></div>
-    </div>
-  </section>
-
-  <!-- 4. TAB: CUSTOMERS -->
-  <section id="customersTab" class="section">
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">سجل الزبائن والمقاسات والطلبات</h2>
-      </div>
-      <input type="text" id="customerSearchInput" placeholder="ابحث باسم الزبون أو رقم الهاتف..." oninput="renderCustomers()" style="margin-bottom:12px;">
-      <div id="customersList"></div>
-      <div id="customerDetailBox" style="display:none; margin-top:16px; border-top:2px solid var(--accent); padding-top:14px;"></div>
-    </div>
-  </section>
-
-  <!-- 5. TAB: FABRICS, CATALOGS & YARDAGE -->
-  <section id="fabricsTab" class="section">
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">إضافة قماش أو طاقة / كتلوج وعدد الياردات</h2>
-        <span id="totalShopYardsBadge" class="role-badge" style="background:var(--success);">إجمالي الياردات: 0</span>
-      </div>
-
-      <div class="grid-3">
-        <div class="form-group">
-          <label>اسم القماش (مثال: البحر)</label>
-          <input type="text" id="fabricNameInput" placeholder="مثال: البحر أو قطن ياباني">
-        </div>
-        <div class="form-group">
-          <label>رقم الكتلوج (الطاقه / القطعة)</label>
-          <input type="text" id="catalogNumInput" inputmode="numeric" placeholder="مثال: 1" oninput="previewSelectedCatalogYards()">
-        </div>
-        <div class="form-group">
-          <label>عدد الياردات</label>
-          <input type="number" step="0.25" id="catalogYardsInput" inputmode="decimal" placeholder="مثال: 17">
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-top:10px;">
-        <div class="form-group">
-          <label>خياطون مقترحون لهذا القماش (اختياري — مفصولة بفاصلة)</label>
-          <input type="text" id="suggestedTailorsInput" placeholder="مثال: أحمد، سالم">
-        </div>
-        <div class="form-group">
-          <label>رصيد الكتلوج المختار حالياً</label>
-          <input type="text" id="selectedCatalogStockReadout" readonly value="اختر قماشاً ورقم كتلوج لعرض الرصيد" style="font-weight:800;">
-        </div>
-      </div>
-
-      <div class="action-bar">
-        <button type="button" class="btn btn-primary" onclick="promptWidthAndSaveFabric()">حفظ / إضافة الياردات للكتلوج</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">جدول الأقمشة والكتلوجات والياردات المتبقية</h2>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>اسم القماش</th>
-              <th>رقم الكتلوج</th>
-              <th>عرض الطاقة</th>
-              <th>الياردات المتبقية</th>
-              <th>خياطون مقترحون</th>
-              <th>إجراء</th>
-            </tr>
-          </thead>
-          <tbody id="fabricsTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. TAB: BARCODE SCAN / LOOKUP & PICKUP BALANCE -->
-  <section id="barcodeTab" class="section">
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">مسح / إدخال الباركود — إسناد الخياط أو استلام الثوب</h2>
-      </div>
-      <p style="font-size:0.84rem; color:var(--muted);">
-        أدخل أو امسح رمز الباركود الموجود على ملصق القص أو ملصق الكي المرفق على القرطاس لفتح بطاقة الطلب، وتخصيص الخياط بعد القص، أو عرض المتبقي والمدفوع بخط كبير عند الاستلام.
-      </p>
-
-      <div class="grid-2">
-        <div class="form-group">
-          <label>رقم الفاتورة / رمز الباركود</label>
-          <input type="text" id="barcodeInputCode" inputmode="numeric" placeholder="مثال: 1 أو INV-1">
-        </div>
-        <div class="form-group" style="justify-content:flex-end;">
-          <button type="button" class="btn btn-secondary" onclick="lookupBarcodeOrder()">بحث / فتح البطاقة</button>
-        </div>
-      </div>
-
-      <div id="barcodeResultArea"></div>
-    </div>
-  </section>
-
-  <!-- 7. TAB: SUPERVISORS & ROLES -->
-  <section id="supervisorsTab" class="section">
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">إدارة المشرفين وأدوار العمل</h2>
-      </div>
-      <div class="grid-3">
-        <div class="form-group">
-          <label>اسم المشرف / العامل</label>
-          <input type="text" id="supNameInput" placeholder="الاسم">
-        </div>
-        <div class="form-group">
-          <label>الدور / الصلاحية</label>
-          <select id="supRoleSelect">
-            <option value="full_supervisor">مشرف (جميع الصلاحيات)</option>
-            <option value="piece_cutter">قصاص قطع (قص القطع من الطاقة)</option>
-            <option value="cutter">قصاص (قص الثوب حسب المقاس)</option>
-            <option value="tailor">خياط</option>
-            <option value="ironer">كاوية (استخراج باركود التسليم على القرطاس)</option>
-            <option value="mobashir">مباشر / مزرر</option>
-          </select>
-        </div>
-        <div class="form-group" style="justify-content:flex-end;">
-          <button type="button" class="btn btn-primary" onclick="addSupervisor()">إضافة للمنظومة</button>
-        </div>
-      </div>
-
-      <div class="table-wrap" style="margin-top:14px;">
-        <table>
-          <thead>
-            <tr>
-              <th>الاسم</th>
-              <th>الدور / الصلاحية</th>
-              <th>حذف</th>
-            </tr>
-          </thead>
-          <tbody id="supervisorsTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. TAB: SETTINGS -->
-  <section id="settingsTab" class="section">
-    <!-- 1. Fabric & Roll Structure -->
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">1. هيكلة بيانات الأقمشة والطاقات</h2>
-        <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:0.8rem;" onclick="openTab('fabricsTab')">إدارة الكتلوجات والياردات</button>
-      </div>
-      <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
-        تعتمد هيكلة المخزون على ربط كل قماش بطاقاته/كتلوجاته المستقلة مع تحديد عرض الطاقة (58 أو 36 إنش) وعدد الياردات المتبقية والخياطين المقترحين لكل نوع قماش.
-      </p>
-      <div id="settingsFabricSummary" style="font-size:0.86rem; font-weight:700;"></div>
-    </div>
-
-    <!-- 2. Calendar & Hijri Offset (-3 to +3 days) -->
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">2. تحديد مواعيد الاستلام والتقويم الهجري أو الميلادي</h2>
-      </div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label>نظام التاريخ المعتمد لمواعيد الاستلام والعرض</label>
-          <select id="calendarSystemSelect" onchange="updateCalendarSettings()">
-            <option value="hijri">التقويم الهجري</option>
-            <option value="gregorian">التقويم الميلادي</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>التاريخ الحالي وفق الإعدادات</label>
-          <input type="text" id="settingsCurrentDatePreview" readonly style="font-weight:800;">
-        </div>
-      </div>
-
-      <div class="form-group" style="margin-top:12px;">
-        <label>تعديل التاريخ الهجري (تقديم أو تأخير حسب ثبوت الهلال: -3 إلى +3 أيام)</label>
-        <div class="pill-group" id="hijriOffsetGroup" style="margin-top:6px;">
-          <button type="button" class="pill-btn" data-offset="-3" onclick="setHijriOffset(-3)">-3 أيام</button>
-          <button type="button" class="pill-btn" data-offset="-2" onclick="setHijriOffset(-2)">-2 يوم</button>
-          <button type="button" class="pill-btn" data-offset="-1" onclick="setHijriOffset(-1)">-1 يوم</button>
-          <button type="button" class="pill-btn" data-offset="0" onclick="setHijriOffset(0)">0 (افتراضي)</button>
-          <button type="button" class="pill-btn" data-offset="1" onclick="setHijriOffset(1)">+1 يوم</button>
-          <button type="button" class="pill-btn" data-offset="2" onclick="setHijriOffset(2)">+2 يوم</button>
-          <button type="button" class="pill-btn" data-offset="3" onclick="setHijriOffset(3)">+3 أيام</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. Themes & Backgrounds -->
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">3. تغيير الثيمات والخلفيات</h2>
-      </div>
-      <div class="pill-group" id="themeGroup">
-        <button type="button" class="pill-btn" data-theme="default" onclick="setTheme('default')">ذهبي شمس الجزيره</button>
-        <button type="button" class="pill-btn" data-theme="royal" onclick="setTheme('royal')">أزرق ملكي</button>
-        <button type="button" class="pill-btn" data-theme="emerald" onclick="setTheme('emerald')">أخضر زمردي</button>
-        <button type="button" class="pill-btn" data-theme="dark" onclick="setTheme('dark')">الوضع الداكن</button>
-      </div>
-    </div>
-
-    <!-- 4. Supervisors Shortcut -->
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">4. إدارة المشرفين والصلاحيات</h2>
-        <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="openTab('supervisorsTab')">فتح إدارة المشرفين</button>
-      </div>
-      <p style="font-size:0.84rem; color:var(--muted); margin:0;">
-        إدارة حسابات المشرفين ذوي الصلاحيات الكاملة وأدوار قصاص القطع، القصاص، الخياط، الكاوية، والمباشر.
-      </p>
-    </div>
-
-    <!-- 5. Developer Contact & License Agreement -->
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">5. التواصل مع المطور واتفاقية الترخيص والاستخدام</h2>
-      </div>
-
-      <div class="dev-card">
-        <div style="font-size:1rem; font-weight:900; margin-bottom:6px;">المطوّر: وسيم الكرشمي</div>
-        <div style="font-size:0.88rem; margin-bottom:4px;">البريد الإلكتروني: <strong>handsomealkrschmi@gmail.com</strong></div>
-        <div style="font-size:0.88rem; margin-bottom:10px;">رقم الهاتف / واتساب: <strong>776080299</strong></div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <a class="btn btn-success" style="padding:7px 12px; font-size:0.82rem;" href="tel:776080299">اتصال: 776080299</a>
-          <a class="btn btn-primary" style="padding:7px 12px; font-size:0.82rem;" target="_blank" rel="noopener" href="https://wa.me/967776080299">واتساب المطور</a>
-          <a class="btn btn-outline" style="padding:7px 12px; font-size:0.82rem;" href="mailto:handsomealkrschmi@gmail.com">إرسال بريد إلكتروني</a>
-        </div>
-      </div>
-
-      <h3 style="font-size:0.95rem; font-weight:800; margin-bottom:8px;">اتفاقية ترخيص واستخدام نظام إدارة الخياطة والمخزون</h3>
-      <div class="agreement-box">
-        <p><strong>الطرف الأول (المطوّر والمالك الفكري):</strong> وسيم الكرشمي — البريد الإلكتروني: handsomealkrschmi@gmail.com — الهاتف: 776080299.</p>
-        <p><strong>البند الأول — نطاق الترخيص:</strong> يقر الطرف الأول بملكيته لحقوق البرمجة والتصميم للنظام، ويمنح الطرف الثاني ترخيصاً لاستخدامه في إدارة أعمال الخياطة والفواتير والمقاسات والمخزون ومتابعة المراحل، ولا يُعد ذلك نقل ملكية للكود المصدري إلا باتفاق مكتوب وموقّع.</p>
-        <p><strong>البند الثاني — حدود الاستخدام:</strong> يسري الترخيص على محل/فرع واحد متفق عليه، ولا يجوز تشغيله في فروع إضافية أو تأجيره أو إعارته للغير دون موافقة خطية مسبقة من المطوّر.</p>
-        <p><strong>البند الثالث — حماية الحقوق:</strong> يُحظر نسخ النظام أو إعادة بيعه أو إزالة بيانات المطوّر من الإعدادات أو محاولة فك شفرته، وفي حال المخالفة يحق للمطوّر إيقاف الترخيص والمطالبة بالتعويض.</p>
-        <p><strong>البند الرابع — المقابل المالي:</strong> يلتزم الطرف الثاني بسداد المستحقات المالية المتفق عليها وفق جدول الدفعات المتفق عليه بين الطرفين.</p>
-        <p><strong>البند الخامس — التسليم والدعم الفني:</strong> يسلّم المطوّر النظام بالإعدادات المتفق عليها ويقدم تدريباً أولياً ودعماً فنياً للأخطاء البرمجية خلال الفترة المتفق عليها، بينما تُقدَّر التعديلات والميزات الجديدة بشكل مستقل.</p>
-        <p><strong>البند السادس — حفظ البيانات:</strong> يتحمل الطرف الثاني مسؤولية حفظ بيانات المحل وعمل نسخ احتياطية دورية، ولا يتحمل المطوّر مسؤولية فقدان البيانات الناتج عن تلف الجهاز أو حذف بيانات المتصفح أو انقطاع خدمات خارجية.</p>
-        <p><strong>البند السابع — أحكام عامة:</strong> تسري الاتفاقية من تاريخ الاستلام أو التوقيع، ولا يُعتد بأي تعديل إلا خطياً وموقّعاً من الطرفين.</p>
-      </div>
-    </div>
-  </section>
-
-</div>
-
-<!-- PRINT CONTAINER -->
-<div id="printArea"></div>
-
-<script>
-const STORAGE_KEY = 'shams_aljazira_tailoring_v2';
-
-const ROLE_LABELS = {
-  admin: 'المدير الرئيسي',
-  full_supervisor: 'مشرف (صلاحيات كاملة)',
-  piece_cutter: 'قصاص قطع',
-  cutter: 'قصاص',
-  tailor: 'خياط',
-  ironer: 'كاوية',
-  mobashir: 'مباشر / مزرر'
+const go = () => render();
+const fail = e => {
+  S.msg = e?.code?.includes("password") || e?.code?.includes("credential")
+    ? "البريد أو كلمة المرور غير صحيحة"
+    : (e?.code === "permission-denied" ? "لا تملك صلاحية لهذا الإجراء" : (e?.message || "حدث خطأ غير متوقع"));
+  go();
 };
 
-let state = loadState();
 
-function defaultState() {
-  return {
-    shopName: 'شمس الجزيره',
-    currentRole: 'admin',
-    nextInvoiceSeq: 1,
-    modelPhotoDataUrl: '',
-    calendarSystem: 'hijri',
-    hijriOffsetDays: 0,
-    theme: 'default',
-    fabrics: [
-      { id: 'f1', name: 'البحر', catalog: '1', yards: 17, width: 58, suggestedTailors: ['أحمد', 'سالم'] },
-      { id: 'f2', name: 'البحر', catalog: '2', yards: 22, width: 58, suggestedTailors: ['أحمد', 'سالم'] },
-      { id: 'f3', name: 'قطن فاخر', catalog: '10', yards: 25, width: 36, suggestedTailors: ['محمد', 'علي'] }
-    ],
-    supervisors: [
-      { id: 's1', name: 'أحمد', role: 'tailor' },
-      { id: 's2', name: 'سالم', role: 'tailor' },
-      { id: 's3', name: 'محمد', role: 'tailor' },
-      { id: 's4', name: 'علي', role: 'tailor' }
-    ],
-    invoices: []
-  };
-}
+const SYS_EMAIL = "ضع-بريد-مالك-النظام@gmail.com"; // غيّره إلى بريدك
+const FAM_MIN = 3, OFFLINE_MS = 3 * 864e5;
+const DEV = localStorage.devId || (localStorage.devId = Math.random().toString(36).slice(2) + Date.now().toString(36));
+const PERM = { inv: "الفواتير", money: "المالية", dash: "المتابعة", rep: "التقارير", rule: "القواعد", mem: "الطاقم" };
+const DEPT = { "قص": "القصاص", "خياطة": "الخياط", "تزرير": "المزرر", "كوي": "الكاوية", "جاهز": "المباشر" };
+const isSys = () => S.user?.email === SYS_EMAIL;
+const can = p => S.me?.role === "owner" || (S.me?.role === "supervisor" && ((S.me.perms ?? ["all"]).includes("all") || S.me.perms.includes(p)));
+const canMoney = () => S.me?.role === "direct" || can("money");
+const myName = () => S.me?.name || S.user?.email || "";
+const tailors = () => S.members.filter(m => m.role === "tailor" && m.approved && !m.disabled);
+const mName = uid => { const m = S.members.find(x => x.id === uid); return m ? (m.name || m.email || "") : ""; };
+const ymd = (d = 0) => new Date(Date.now() + d * 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const hash = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 1000003; return String(h); };
+const pcs = i => i.pieces || [{ code: "P" + (i.invNum || 0) + "-1", stage: i.stage }];
+const lockedOffline = () => !navigator.onLine && Date.now() - (+localStorage.lastOn || Date.now()) > OFFLINE_MS;
+const mark = () => { if (navigator.onLine) localStorage.lastOn = Date.now(); };
+mark(); setInterval(mark, 6e4); addEventListener("online", () => { mark(); go(); }); addEventListener("offline", go);
 
-function loadState() {
+onAuthStateChanged(auth, async u => {
+  unsub.forEach(f => { try { f(); } catch (_) {} });
+  unsub = [];
+  unsub.inv = false;
+  S = { ...S, user: u, shopId: null, shop: null, me: null, pendingShopSetup: false, invoices: [], members: [], logs: [], sysShops: null, scanned: null, tab: "sheet", msg: "" };
+  if (!u) return go();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    return { ...defaultState(), ...parsed };
-  } catch (e) {
-    return defaultState();
-  }
-}
-
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-function resetDemoData() {
-  if (!confirm('هل تريد إعادة ضبط البيانات إلى الحالة الافتراضية؟')) return;
-  state = defaultState();
-  saveState();
-  renderAll();
-}
-
-function setTheme(themeName) {
-  state.theme = themeName;
-  saveState();
-  applyTheme();
-}
-
-function applyTheme() {
-  document.body.classList.remove('theme-royal', 'theme-emerald', 'theme-dark');
-  if (state.theme && state.theme !== 'default') {
-    document.body.classList.add('theme-' + state.theme);
-  }
-  document.querySelectorAll('#themeGroup .pill-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.getAttribute('data-theme') === state.theme);
-  });
-}
-
-function updateCalendarSettings() {
-  state.calendarSystem = document.getElementById('calendarSystemSelect').value;
-  saveState();
-  renderFormattedDates();
-}
-
-function setHijriOffset(days) {
-  state.hijriOffsetDays = Number(days) || 0;
-  saveState();
-  renderFormattedDates();
-}
-
-function getAdjustedDate(baseDate = new Date()) {
-  const d = new Date(baseDate.getTime());
-  if (state.calendarSystem === 'hijri') {
-    d.setDate(d.getDate() + (Number(state.hijriOffsetDays) || 0));
-  }
-  return d;
-}
-
-function formatConfiguredDate(baseDate = new Date()) {
-  const adjusted = getAdjustedDate(baseDate);
-  if (state.calendarSystem === 'hijri') {
-    const offset = Number(state.hijriOffsetDays) || 0;
-    const offsetLabel = offset === 0 ? '' : ` (${offset > 0 ? '+' + offset : offset} يوم هجري)`;
-    try {
-      const hStr = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
-        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-      }).format(adjusted);
-      return `${hStr}${offsetLabel}`;
-    } catch (e) {
-      return `${adjusted.toLocaleDateString('ar-YE')}${offsetLabel}`;
-    }
-  } else {
-    return adjusted.toLocaleDateString('ar-YE', {
-      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-    });
-  }
-}
-
-function renderFormattedDates() {
-  document.getElementById('calendarSystemSelect').value = state.calendarSystem;
-  document.querySelectorAll('#hijriOffsetGroup .pill-btn').forEach(btn => {
-    btn.classList.toggle('active', Number(btn.getAttribute('data-offset')) === Number(state.hijriOffsetDays));
-  });
-  const text = formatConfiguredDate(new Date());
-  const topEl = document.getElementById('formattedSystemDate');
-  if (topEl) topEl.textContent = text;
-  const setEl = document.getElementById('settingsCurrentDatePreview');
-  if (setEl) setEl.value = text;
-}
-
-function switchRole(role) {
-  state.currentRole = role;
-  saveState();
-  document.getElementById('headerRoleBadge').textContent = ROLE_LABELS[role] || role;
-  applyRolePermissions();
-}
-
-function applyRolePermissions() {
-  const r = state.currentRole;
-  const fullAccess = (r === 'admin' || r === 'full_supervisor');
-  document.querySelectorAll('[data-tab]').forEach(btn => {
-    const tab = btn.getAttribute('data-tab');
-    if (tab === 'supervisorsTab' && !fullAccess) {
-      btn.style.display = 'none';
-    } else if (tab === 'fabricsTab' && !(fullAccess || r === 'piece_cutter')) {
-      btn.style.display = 'none';
+    const us = await getDoc(doc(db, "users", u.uid));
+    if (us.exists() && us.data().shopId) {
+      await openShop(us.data().shopId);
     } else {
-      btn.style.display = 'inline-block';
+      S.pendingShopSetup = true;
     }
-  });
+  } catch (e) {
+    S.pendingShopSetup = true;
+    fail(e);
+  }
+  go();
+});
+
+async function openShop(id) {
+  S.shopId = id;
+  const sh = await getDoc(doc(db, "shops", id));
+  S.shop = sh.exists() ? sh.data() : null;
+  if (Array.isArray(S.shop?.fabrics) && S.shop.fabrics.length) S.fabrics = [...S.shop.fabrics];
+  unsub.push(onSnapshot(doc(db, "shops", id), d => {
+    S.shop = d.data() || S.shop;
+    if (Array.isArray(S.shop?.fabrics) && S.shop.fabrics.length) S.fabrics = [...S.shop.fabrics];
+    go();
+  }, fail));
+  unsub.push(onSnapshot(doc(db, "shops", id, "members", S.user.uid), d => {
+    S.me = d.data() || null;
+    if (S.me?.approved && !S.me.deviceId && !["owner", "supervisor"].includes(S.me.role)) updateDoc(d.ref, { deviceId: DEV }).catch(fail);
+    if (S.me?.approved && !unsub.inv) startData();
+    go();
+  }, fail));
 }
 
-function openTab(tabId) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
-  const sec = document.getElementById(tabId);
-  if (sec) sec.classList.add('active');
-  const btn = document.querySelector(`.nav-tab[data-tab="${tabId}"]`);
-  if (btn) btn.classList.add('active');
-
-  if (tabId === 'unprintedTab') renderUnprintedInvoices();
-  if (tabId === 'printedTab') renderPrintedInvoices();
-  if (tabId === 'customersTab') renderCustomers();
-  if (tabId === 'fabricsTab') renderFabrics();
-  if (tabId === 'supervisorsTab') renderSupervisors();
-  if (tabId === 'settingsTab') renderSettingsTab();
+function startData() {
+  unsub.inv = true;
+  unsub.push(onSnapshot(query(collection(db, "shops", S.shopId, "invoices"), orderBy("createdAt", "desc")), s => {
+    S.invoices = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    const maxInv = S.invoices.reduce((m, x) => Math.max(m, Number(x.invNum) || 0), 0);
+    S.form.invNum = maxInv + 1;
+    go();
+  }, fail));
+  if (can("rep")) unsub.push(onSnapshot(query(collection(db, "shops", S.shopId, "logs"), orderBy("at", "desc"), limit(300)), s => { S.logs = s.docs.map(d => d.data()); go(); }, fail));
+  if (["owner", "supervisor"].includes(S.me.role)) {
+    unsub.push(onSnapshot(collection(db, "shops", S.shopId, "members"), s => {
+      S.members = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      go();
+    }, fail));
+  }
 }
 
-function renderSettingsTab() {
-  const totalYards = state.fabrics.reduce((sum, f) => sum + (Number(f.yards) || 0), 0);
-  const uniqueNames = [...new Set(state.fabrics.map(f => f.name))];
-  document.getElementById('settingsFabricSummary').textContent =
-    `عدد أنواع الأقمشة: ${uniqueNames.length} | عدد الطاقات/الكتلوجات: ${state.fabrics.length} | إجمالي الياردات المتاحة: ${totalYards.toFixed(2)} ياردة`;
-  applyTheme();
-  renderFormattedDates();
+function svgPocket(type) {
+  const pts = type === "muraaba" ? "6,5 30,5 30,36 6,36"
+            : type === "aadi" ? "6,5 30,5 30,29 18,38 6,29"
+            : type === "musaddas" ? "6,5 30,5 30,30 24,38 12,38 6,30"
+            : "6,5 30,5 30,32 18,38 6,32";
+  const extra = type === "mudiri" ? `<line x1="8" y1="14" x2="28" y2="14" stroke="#334155" stroke-width="1"/>` : "";
+  return `<svg width="32" height="40" viewBox="0 0 36 42">
+    <polygon points="${pts}" fill="#fff" stroke="#1e293b" stroke-width="1.5"/>
+    <line x1="6" y1="11" x2="30" y2="11" stroke="#1e293b" stroke-width="1.3"/>
+    ${extra}
+  </svg>`;
 }
 
-function selectPill(groupId, btnEl) {
-  document.querySelectorAll(`#${groupId} .pill-btn`).forEach(b => b.classList.remove('active'));
-  btnEl.classList.add('active');
+function svgJabzoor(type) {
+  if (type === "hidden") {
+    return `<svg width="24" height="36" viewBox="0 0 24 36">
+      <line x1="12" y1="3" x2="12" y2="33" stroke="#334155" stroke-width="1.4" stroke-dasharray="3,2"/>
+    </svg>`;
+  }
+  if (type === "visible") {
+    return `<svg width="24" height="36" viewBox="0 0 24 36">
+      <rect x="7" y="3" width="10" height="30" rx="2" fill="#fff" stroke="#334155" stroke-width="1.4"/>
+      <line x1="12" y1="3" x2="12" y2="33" stroke="#334155" stroke-width="1.2"/>
+    </svg>`;
+  }
+  return `<svg width="24" height="36" viewBox="0 0 24 36">
+    <rect x="6" y="3" width="12" height="30" rx="2" fill="#fff" stroke="#334155" stroke-width="1.4"/>
+    <rect x="8.5" y="5.5" width="7" height="25" rx="1" fill="none" stroke="#334155" stroke-width="1"/>
+  </svg>`;
 }
 
-function getSelectedPillVal(groupId) {
-  const active = document.querySelector(`#${groupId} .pill-btn.active`);
-  return active ? active.getAttribute('data-val') : '';
+function svgCollar(type) {
+  if (type === "plain") {
+    return `<svg width="34" height="24" viewBox="0 0 34 24">
+      <path d="M5,7 Q17,14 29,7 L27,19 Q17,22 7,19 Z" fill="#fff" stroke="#1e293b" stroke-width="1.4"/>
+    </svg>`;
+  }
+  if (type === "chinese") {
+    return `<svg width="34" height="24" viewBox="0 0 34 24">
+      <rect x="6" y="6" width="22" height="12" rx="3" fill="#fff" stroke="#1e293b" stroke-width="1.4"/>
+    </svg>`;
+  }
+  return `<svg width="34" height="24" viewBox="0 0 34 24">
+    <path d="M7,6 Q17,12 27,6 L26,20 Q17,22 8,20 Z" fill="#fff" stroke="#1e293b" stroke-width="1.4"/>
+  </svg>`;
 }
 
-function handleModelPhoto(input) {
-  const file = input.files && input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement('canvas');
-      const maxDim = 700;
-      let w = img.width, h = img.height;
-      if (w > h && w > maxDim) { h = (h * maxDim) / w; w = maxDim; }
-      else if (h > maxDim) { w = (w * maxDim) / h; h = maxDim; }
-      canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      state.modelPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.72);
-      document.getElementById('modelPhotoPreview').src = state.modelPhotoDataUrl;
-      document.getElementById('modelPhotoPreviewWrap').style.display = 'block';
+function makeQrSvgMatrix(text) {
+  const n = 21;
+  let seed = 17;
+  for (let i = 0; i < text.length; i++) {
+    seed = (seed * 31 + text.charCodeAt(i)) % 1000000007;
+  }
+  const cells = [];
+  const isFinder = (r, c) =>
+    (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (isFinder(r, c)) continue;
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      if ((seed >>> 24) % 2 === 0) {
+        cells.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a"/>`);
+      }
+    }
+  }
+  const finder = (ox, oy) => `
+    <rect x="${ox}" y="${oy}" width="7" height="7" fill="#0f172a"/>
+    <rect x="${ox + 1}" y="${oy + 1}" width="5" height="5" fill="#ffffff"/>
+    <rect x="${ox + 2}" y="${oy + 2}" width="3" height="3" fill="#0f172a"/>
+  `;
+  return `<svg width="150" height="150" viewBox="0 0 ${n} ${n}" style="border:2px solid var(--gold-top);border-radius:10px;padding:6px;background:#fff">
+    <rect x="0" y="0" width="${n}" height="${n}" fill="#ffffff"/>
+    ${finder(0, 0)}${finder(n - 7, 0)}${finder(0, n - 7)}
+    ${cells.join("")}
+  </svg>`;
+}
+
+function render() {
+  const errHtml = S.msg ? `<div class="err-box">${esc(S.msg)}</div>` : "";
+
+  if (!S.user) {
+    app$.innerHTML = `
+      <div class="auth-card">
+        <h3>نظام فواتير التفصيل</h3>
+        ${errHtml}
+        <button class="btn-gold" id="g">الدخول بحساب جوجل (Google)</button>
+        <label>البريد الإلكتروني</label>
+        <input id="em" type="email" dir="ltr" placeholder="name@gmail.com">
+        <label>كلمة المرور</label>
+        <input id="pw" type="password" dir="ltr" placeholder="••••••••">
+        <button class="btn-dark" id="in">تسجيل الدخول</button>
+        <button class="btn-dark" style="background:#475569" id="up">إنشاء حساب جديد</button>
+      </div>`;
+    $("#g").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(fail);
+    $("#in").onclick = () => signInWithEmailAndPassword(auth, $("#em").value, $("#pw").value).catch(fail);
+    $("#up").onclick = () => createUserWithEmailAndPassword(auth, $("#em").value, $("#pw").value).catch(fail);
+    return;
+  }
+
+  if (isSys() && S.tab === "sys" && !(S.shopId && S.me?.approved)) { app$.innerHTML = topNav() + errHtml + viewSys(); bindNav(); bindSys(); return; }
+  if (!S.shopId || !S.me) {
+    app$.innerHTML = topNav() + `
+      ${errHtml}
+      <div class="auth-card">
+        <h3>إنشاء اسم المحل وتسجيل محل جديد (المدير الرئيسي)</h3>
+        <label>اسم المحل (سيظهر ويُطبع على الفواتير باسمك)</label>
+        <input id="sn" placeholder="اكتب اسم محلك">
+        <label>رقم هاتف المحل</label>
+        <input id="sp" type="tel" dir="ltr" placeholder="مثال: 777000000">
+        <button class="btn-gold" id="mk">حفظ اسم المحل وتوليد الكود</button>
+      </div>
+      <div class="auth-card">
+        <h3>الانضمام لمحل قائم (مشرف / موظف)</h3>
+        <label>كود المحل</label>
+        <input id="cd" dir="ltr" style="text-transform:uppercase" placeholder="مثال: A8F2A">
+        <label>اختر وظيفتك</label>
+        <select id="rl">${JOIN_ROLES.map(r => `<option value="${r}">${ROLES[r]}</option>`).join("")}</select>
+        <button class="btn-dark" id="jn">إرسال طلب الانضمام</button>
+      </div>
+      ${isSys() ? `<button class="btn-dark" id="gosys">لوحة مالك النظام</button>` : ""}`;
+    bindNav();
+    $("#gosys") && ($("#gosys").onclick = () => { S.tab = "sys"; go(); });
+    $("#mk").onclick = async () => {
+      const name = $("#sn").value.trim();
+      const phone = $("#sp").value.trim();
+      if (!name) { S.msg = "يرجى كتابة اسم المحل"; return go(); }
+      const id = Math.random().toString(36).slice(2, 8).toUpperCase();
+      const uid = S.user.uid;
+      const b = writeBatch(db);
+      b.set(doc(db, "shops", id), { name, phone, ownerUid: uid, status: "pending", createdAt: serverTimestamp() });
+      b.set(doc(db, "shops", id, "members", uid), {
+        role: "owner",
+        approved: true,
+        name: S.user.displayName || S.user.email || "",
+        email: S.user.email || "",
+        createdAt: serverTimestamp()
+      });
+      b.set(doc(db, "users", uid), { shopId: id }, { merge: true });
+      try {
+        await b.commit();
+        S.msg = "";
+        await openShop(id);
+      } catch (e) { fail(e); }
     };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function clearModelPhoto() {
-  state.modelPhotoDataUrl = '';
-  document.getElementById('modelPhotoPreview').src = '';
-  document.getElementById('modelPhotoPreviewWrap').style.display = 'none';
-  document.getElementById('modelPhotoCamera').value = '';
-  document.getElementById('modelPhotoGallery').value = '';
-}
-
-function populateFabricDropdowns() {
-  const sel = document.getElementById('invFabricSelect');
-  const currentVal = sel.value;
-  const uniqueNames = [...new Set(state.fabrics.map(f => f.name))];
-  sel.innerHTML = '<option value="">-- اختر القماش --</option>' +
-    uniqueNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-  if (currentVal && uniqueNames.includes(currentVal)) sel.value = currentVal;
-}
-
-function onFabricSelectChange() {
-  const fname = document.getElementById('invFabricSelect').value;
-  const dl = document.getElementById('catalogSuggestions');
-  const matching = state.fabrics.filter(f => f.name === fname);
-  dl.innerHTML = matching.map(m => `<option value="${escapeHtml(m.catalog)}">رصيد: ${m.yards} ياردة (${m.width}")</option>`).join('');
-  if (matching.length > 0 && !document.getElementById('invCatalogNum').value) {
-    document.getElementById('invCatalogNum').value = matching[0].catalog;
-  }
-  calculateYardageAndStock();
-}
-
-function findMatchingFabricRecord() {
-  const fname = document.getElementById('invFabricSelect').value.trim();
-  const cat = document.getElementById('invCatalogNum').value.trim();
-  return state.fabrics.find(f => f.name === fname && String(f.catalog).trim() === cat) || null;
-}
-
-function calculateYardageAndStock() {
-  const lengthIn = parseFloat(document.getElementById('mLength').value) || 0;
-  const chestIn = parseFloat(document.getElementById('mChest').value) || 0;
-  const sleeveIn = parseFloat(document.getElementById('mSleeve').value) || 0;
-  const qty = Math.max(1, parseInt(document.getElementById('invQty').value, 10) || 1);
-
-  const doorHemIn = 7;
-  const sleeveType = getSelectedPillVal('sleeveTypeGroup');
-  const shalaq = getSelectedPillVal('shalaqGroup');
-
-  const matched = findMatchingFabricRecord();
-  const widthIn = matched ? Number(matched.width) : 58;
-  const availYards = matched ? Number(matched.yards) : 0;
-
-  document.getElementById('availableCatalogYardsDisplay').value = matched ? `${availYards.toFixed(2)} ياردة` : 'غير محدد';
-  document.getElementById('activeCatalogWidthDisplay').value = `${widthIn} إنش`;
-
-  if (lengthIn <= 0) {
-    document.getElementById('calcYardsRequired').value = 0;
-    document.getElementById('yardFormulaBreakdown').textContent = 'أدخل الطول بالإنش لحساب الياردات تلقائياً (كفة الدور 7 إنش معتمدة تلقائياً).';
-    validateStockAgainstInput();
+    $("#jn").onclick = async () => {
+      const id = $("#cd").value.trim().toUpperCase();
+      const uid = S.user.uid;
+      if (!id) { S.msg = "يرجى إدخال كود المحل"; return go(); }
+      try {
+        const sh = await getDoc(doc(db, "shops", id));
+        if (!sh.exists()) { S.msg = "كود المحل غير صحيح"; return go(); }
+        const b = writeBatch(db);
+        b.set(doc(db, "shops", id, "members", uid), {
+          role: $("#rl").value,
+          approved: false,
+          name: S.user.displayName || S.user.email || "",
+          email: S.user.email || "",
+          createdAt: serverTimestamp()
+        });
+        b.set(doc(db, "users", uid), { shopId: id }, { merge: true });
+        await b.commit();
+        S.msg = "";
+        await openShop(id);
+      } catch (e) { fail(e); }
+    };
     return;
   }
 
-  const bodyTwoPanels = (lengthIn + doorHemIn) * 2;
-  const isWideOrShalaq = (chestIn >= 23) || (shalaq === 'yes');
-
-  let extraInches = 14;
-  let modeDesc = 'مقاس قياسي (عرض < 23" وبدون شلق)';
-
-  if (isWideOrShalaq) {
-    const sleeveAdj = (sleeveType === 'plain') ? 5 : 0.5;
-    const effectiveSleeve = Math.max(0, sleeveIn + sleeveAdj);
-    extraInches = effectiveSleeve + 10;
-    modeDesc = `عرض عريض / شلق + يد (${sleeveType === 'plain' ? 'سادة +5"' : 'كبك +0.5"'})`;
-  }
-
-  let totalInchesPerPiece = bodyTwoPanels + extraInches;
-  if (widthIn === 36) {
-    totalInchesPerPiece = totalInchesPerPiece * 1.35;
-    modeDesc += ' | عرض ضيق 36"';
-  } else {
-    modeDesc += ' | عرض 58"';
-  }
-
-  const rawYardsPerPiece = totalInchesPerPiece / 36;
-  const roundedPerPiece = Math.ceil(rawYardsPerPiece * 4) / 4;
-  const totalRequiredYards = Number((roundedPerPiece * qty).toFixed(2));
-
-  document.getElementById('calcYardsRequired').value = totalRequiredYards;
-  document.getElementById('yardFormulaBreakdown').textContent =
-    `${modeDesc} | بدن (${lengthIn}+7)×2 = ${bodyTwoPanels}" | إجمالي القطعة ≈ ${roundedPerPiece} ياردة × ${qty} = ${totalRequiredYards} ياردة`;
-
-  validateStockAgainstInput();
-}
-
-function validateStockAgainstInput() {
-  const reqYards = parseFloat(document.getElementById('calcYardsRequired').value) || 0;
-  const matched = findMatchingFabricRecord();
-  const dangerEl = document.getElementById('stockDangerBanner');
-  const okEl = document.getElementById('stockOkBanner');
-
-  if (!matched) {
-    dangerEl.style.display = 'none';
-    okEl.style.display = 'none';
-    return true;
-  }
-
-  if (reqYards > Number(matched.yards) || Number(matched.yards) <= 0) {
-    dangerEl.textContent = `لا يوجد قماش كافي! المطلوب: ${reqYards} ياردة — المتبقي في الكتلوج (${matched.catalog}): ${Number(matched.yards).toFixed(2)} ياردة.`;
-    dangerEl.style.display = 'block';
-    okEl.style.display = 'none';
-    return false;
-  } else {
-    dangerEl.style.display = 'none';
-    okEl.style.display = 'block';
-    okEl.textContent = `الرصيد كافٍ (${Number(matched.yards).toFixed(2)} ياردة متاحة) وسيُخصم ${reqYards} ياردة تلقائياً عند الحفظ.`;
-    return true;
-  }
-}
-
-function updateRemainingCalc() {
-  const tot = parseFloat(document.getElementById('invTotal').value) || 0;
-  const paid = parseFloat(document.getElementById('invPaid').value) || 0;
-  const rem = Math.max(0, tot - paid);
-  document.getElementById('invRemaining').value = rem;
-}
-
-function saveInvoice(shouldPrint) {
-  const custName = document.getElementById('custName').value.trim();
-  const fabricName = document.getElementById('invFabricSelect').value.trim();
-  const catalogNum = document.getElementById('invCatalogNum').value.trim();
-  const reqYards = parseFloat(document.getElementById('calcYardsRequired').value) || 0;
-
-  if (!custName) {
-    alert('يرجى إدخال اسم العميل.');
-    return;
-  }
-  if (!fabricName || !catalogNum) {
-    alert('يرجى اختيار اسم القماش ورقم الكتلوج.');
+  if (!S.me.approved) {
+    app$.innerHTML = topNav() + `
+      <div class="auth-card">
+        <h3>بانتظار موافقة المدير الرئيسي</h3>
+        <p>تم إرسال طلب انضمامك إلى <b>${esc(S.shop?.name || "")}</b> بصفة <b>${ROLES[S.me.role]}</b>. فور اعتمادك ستفتح لك شاشة العمل تلقائياً.</p>
+      </div>`;
+    bindNav();
     return;
   }
 
-  const matched = findMatchingFabricRecord();
-  if (!matched) {
-    alert('الكتلوج المحدد غير موجود في مخزون الأقمشة.');
-    return;
-  }
-
-  if (!validateStockAgainstInput() || reqYards > Number(matched.yards)) {
-    document.getElementById('stockDangerBanner').style.display = 'block';
-    alert('لا يوجد قماش كافي — لا يمكن حفظ المقاس أو الفاتورة.');
-    return;
-  }
-
-  matched.yards = Number((Number(matched.yards) - reqYards).toFixed(2));
-
-  const nowTs = Date.now();
-  const invNum = state.nextInvoiceSeq++;
-  const total = parseFloat(document.getElementById('invTotal').value) || 0;
-  const paid = parseFloat(document.getElementById('invPaid').value) || 0;
-  const remaining = Math.max(0, total - paid);
-
-  const invoiceObj = {
-    id: 'INV-' + invNum,
-    invoiceNumber: invNum,
-    barcode: String(invNum),
-    createdAt: nowTs,
-    printedAt: shouldPrint ? nowTs : null,
-    isPrinted: Boolean(shouldPrint),
-    delivered: false,
-    assignedTailor: '',
-    customer: {
-      name: custName,
-      phone: document.getElementById('custPhone').value.trim(),
-      family: document.getElementById('custFamily').value.trim()
-    },
-    fabric: {
-      name: fabricName,
-      catalog: catalogNum,
-      width: matched.width,
-      yardsUsed: reqYards,
-      qty: Math.max(1, parseInt(document.getElementById('invQty').value, 10) || 1)
-    },
-    measurements: {
-      length: document.getElementById('mLength').value,
-      chest: document.getElementById('mChest').value,
-      sleeve: document.getElementById('mSleeve').value,
-      shoulder: document.getElementById('mShoulder').value,
-      neck: document.getElementById('mNeck').value,
-      bottom: document.getElementById('mBottom').value,
-      doorHem: 7,
-      cuff: document.getElementById('mCuff').value
-    },
-    options: {
-      sleeveType: getSelectedPillVal('sleeveTypeGroup'),
-      shalaq: getSelectedPillVal('shalaqGroup'),
-      topPocketShape: document.getElementById('topPocketShapeAr').value,
-      pocketNotes: document.getElementById('pocketNotes').value.trim(),
-      snapCatalog: document.getElementById('snapCatalogNum').value.trim(),
-      snapNum: document.getElementById('snapNum').value.trim(),
-      tailorNotes: document.getElementById('tailorNotes').value.trim(),
-      modelPhoto: state.modelPhotoDataUrl || ''
-    },
-    finance: { total, paid, remaining }
-  };
-
-  state.invoices.push(invoiceObj);
-  saveState();
-  clearInvoiceForm();
-  renderAll();
-
-  if (shouldPrint) {
-    printInvoiceSheet(invoiceObj.id);
-  } else {
-    alert(`تم حفظ الفاتورة رقم #${invNum} بنجاح وخصم ${reqYards} ياردة من الكتلوج ${catalogNum}.`);
-  }
+  const g = gate();
+  if (g) { app$.innerHTML = topNav() + `<div class="auth-card"><h3>${g}</h3>${licForm()}</div>`; bindNav(); bindLic(); return; }
+  const r = S.me.role;
+  const canSheet = r === "direct" || can("inv");
+  const TABS = [["sheet", "فاتورة التفصيل", canSheet], ["scan", "مسح باركود", 1], ["list", "الفواتير والبحث (" + S.invoices.length + ")", 1],
+    ["dash", "لوحة المتابعة", r === "direct" || can("dash")], ["fam", "الأسر", r === "direct" || can("inv")], ["rep", "التقارير", can("rep")],
+    ["rules", "قواعد الأقمشة", can("rule")], ["members", "الطاقم", can("mem")], ["sys", "مالك النظام", isSys()]].filter(t => t[2]);
+  if (!TABS.some(t => t[0] === S.tab)) S.tab = "list";
+  app$.innerHTML = topNav() + `<div class="nav-tabs no-print">${TABS.map(t => `<button data-tab="${t[0]}" class="${S.tab === t[0] ? "active" : ""}">${t[1]}</button>`).join("")}</div>${errHtml}${alertsHtml()}${VIEWS[S.tab]()}`;
+  bindNav();
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.msg = ""; go(); });
+  BINDS[S.tab]();
 }
 
-function clearInvoiceForm() {
-  document.getElementById('custName').value = '';
-  document.getElementById('custPhone').value = '';
-  document.getElementById('custFamily').value = '';
-  document.getElementById('invCatalogNum').value = '';
-  document.getElementById('invQty').value = '1';
-  ['mLength', 'mChest', 'mSleeve', 'mShoulder', 'mNeck', 'mBottom', 'mCuff', 'pocketNotes', 'snapCatalogNum', 'snapNum', 'tailorNotes']
-    .forEach(id => { document.getElementById(id).value = ''; });
-  document.getElementById('invTotal').value = '0';
-  document.getElementById('invPaid').value = '0';
-  document.getElementById('invRemaining').value = '0';
-  document.getElementById('calcYardsRequired').value = '0';
-  clearModelPhoto();
-  calculateYardageAndStock();
+function topNav() {
+  const displayShop = S.shop?.name || "إعداد المحل";
+  return `<div class="nav-bar no-print">
+    <div>
+      <span class="title">${esc(displayShop)}</span>
+      ${S.me ? `<span class="role-tag">${ROLES[S.me.role]}</span>` : ""}
+    </div>
+    <button class="btn-sm" id="out">خروج</button>
+  </div>`;
+}
+function bindNav() {
+  $("#out") && ($("#out").onclick = () => signOut(auth));
 }
 
-function markInvoicePrinted(invId, openPrint = true) {
-  const inv = state.invoices.find(x => x.id === invId);
-  if (!inv) return;
-  inv.isPrinted = true;
-  inv.printedAt = Date.now();
-  saveState();
-  renderAll();
-  if (openPrint) printInvoiceSheet(invId);
-}
+function renderExcelSheet() {
+  const f = S.form;
+  const chk = on => `<span class="chk-btn ${on ? "on" : ""}">${on ? "✓" : ""}</span>`;
+  const shopName = S.shop?.name || "";
 
-function renderUnprintedInvoices() {
-  const listEl = document.getElementById('unprintedList');
-  const unprinted = state.invoices
-    .filter(i => !i.isPrinted)
-    .sort((a, b) => a.createdAt - b.createdAt);
-
-  document.getElementById('countUnprinted').textContent = unprinted.length;
-
-  if (!unprinted.length) {
-    listEl.innerHTML = '<p style="color:var(--muted);">لا توجد فواتير غير مطبوعة حالياً.</p>';
-    return;
-  }
-
-  listEl.innerHTML = unprinted.map(inv => renderInvoiceCardHtml(inv, true)).join('');
-}
-
-function renderPrintedInvoices() {
-  const listEl = document.getElementById('printedList');
-  const printed = state.invoices
-    .filter(i => i.isPrinted)
-    .sort((a, b) => (b.printedAt || b.createdAt) - (a.printedAt || a.createdAt));
-
-  document.getElementById('countPrinted').textContent = printed.length;
-
-  if (!printed.length) {
-    listEl.innerHTML = '<p style="color:var(--muted);">لا توجد فواتير مطبوعة بعد.</p>';
-    return;
-  }
-
-  listEl.innerHTML = printed.map(inv => renderInvoiceCardHtml(inv, false)).join('');
-}
-
-function renderInvoiceCardHtml(inv, showPrintBtn) {
-  const timeStr = `${formatConfiguredDate(new Date(inv.createdAt))} — ${new Date(inv.createdAt).toLocaleTimeString('ar-YE')}`;
   return `
-    <div class="invoice-item">
-      <div class="invoice-meta">
-        <strong>فاتورة #${inv.invoiceNumber} — ${escapeHtml(inv.customer.name)}</strong>
-        <span>توقيت القبض/الإدخال: ${timeStr}</span>
+  <div class="sheet-wrap">
+    <div class="sheet-top-bar">${esc(shopName)} — فاتورة تفصيل</div>
+    <div class="sheet-sub-bar">
+      <div class="inv-box">رقم الفاتورة : <span id="inv_num_disp">${f.invNum}</span></div>
+      <div class="shop-title-box">
+        <div class="shop-title-main">المحل: ${esc(shopName)}</div>
+        ${S.shop?.phone ? `<div class="shop-title-sub" dir="ltr">${esc(S.shop.phone)}</div>` : ""}
       </div>
-      <div style="margin-top:6px; font-size:0.86rem;">
-        القماش: <strong>${escapeHtml(inv.fabric.name)}</strong> (كتلوج ${escapeHtml(inv.fabric.catalog)} | ${inv.fabric.yardsUsed} ياردة)
-        | الجيب العلوي: <strong>${escapeHtml(inv.options.topPocketShape)}</strong>
-        | المتبقي: <strong>${inv.finance.remaining}</strong>
-        ${inv.assignedTailor ? `| الخياط: <strong>${escapeHtml(inv.assignedTailor)}</strong>` : ''}
+      <button type="button" class="print-btn no-print" id="btn_print">🖨️ طباعة</button>
+    </div>
+
+    <div class="sec-hdr">بيانات العميل والفاتورة</div>
+    <table class="tbl">
+      <tr>
+        <td colspan="3" class="grey-cell">اسم العميل</td>
+        <td colspan="3" class="grey-cell">رقم الهاتف</td>
+        <td colspan="3" class="grey-cell">اسم القماش</td>
+        <td colspan="3" class="grey-cell">بيانات الاستلام (التاريخ)</td>
+      </tr>
+      <tr>
+        <td colspan="3"><input class="cell-inp" data-f="customerName" value="${esc(f.customerName)}" placeholder="اكتب اسم العميل"></td>
+        <td colspan="3"><input class="cell-inp" data-f="phone" type="tel" dir="ltr" value="${esc(f.phone)}" placeholder="77xxxxxxx"></td>
+        <td colspan="3">
+          <input class="cell-inp" id="inp_fabric" list="fabrics_dl" data-f="fabricName" value="${esc(f.fabricName)}" placeholder="اختر أو اكتب">
+          <datalist id="fabrics_dl">
+            ${S.fabrics.map(x => `<option value="${esc(x.name)}">`).join("")}
+          </datalist>
+        </td>
+        <td colspan="3"><input class="cell-inp" data-f="dueDate" dir="ltr" value="${esc(f.dueDate)}"></td>
+      </tr>
+      <tr>
+        <td colspan="3" class="grey-cell">المدفوع</td>
+        <td colspan="3" class="grey-cell">المتبقي عليه</td>
+        <td colspan="3" class="grey-cell">رقم الكتلوج</td>
+        <td colspan="3" class="grey-cell">بيانات الاستلام</td>
+      </tr>
+      <tr>
+        <td colspan="3"><input class="cell-inp" data-f="paid" type="number" inputmode="decimal" value="${esc(f.paid)}" placeholder="0"></td>
+        <td colspan="3"><input class="cell-inp" data-f="remaining" type="number" inputmode="decimal" value="${esc(f.remaining)}" placeholder="0"></td>
+        <td colspan="3"><input class="cell-inp" id="inp_cat" data-f="catalogNum" dir="ltr" value="${esc(f.catalogNum)}" placeholder="الكتلوج"></td>
+        <td colspan="3"><input class="cell-inp" data-f="deliveryNote" value="${esc(f.deliveryNote)}" placeholder="ملاحظة الاستلام"></td>
+      </tr>
+      <tr>
+        <td colspan="3" class="grey-cell">المبلغ الإجمالي</td>
+        <td colspan="3" class="grey-cell">تاريخ التسليم</td>
+        <td colspan="3" class="grey-cell">اسم الأسرة (اختياري)</td>
+        <td colspan="3" class="grey-cell">الخياط المسؤول</td>
+      </tr>
+      <tr>
+        <td colspan="3"><input class="cell-inp" data-f="total" type="number" inputmode="decimal" value="${esc(f.total)}" placeholder="0"></td>
+        <td colspan="3"><input class="cell-inp" data-f="deliveryDate" type="date" dir="ltr" value="${esc(f.deliveryDate)}"></td>
+        <td colspan="3"><input class="cell-inp" data-f="familyName" value="${esc(f.familyName)}" placeholder="تلقائي عند ${FAM_MIN}+ قطع"></td>
+        <td colspan="3"><select class="cell-inp" id="sel_tailor" data-f="tailorUid"><option value="">—</option>${tailors().map(m => `<option value="${m.id}" ${f.tailorUid === m.id ? "selected" : ""}>${esc(m.name || m.email)}</option>`).join("")}</select></td>
+      </tr>
+      <tr>
+        <td colspan="2" rowspan="2" class="grey-cell" style="font-size:10.5px">نوع التفصيل</td>
+        <td colspan="2"><div class="opt-cell" data-style="سعودي">${chk(f.tailorType === "سعودي")}<span>سعودي</span></div></td>
+        <td colspan="2"><div class="opt-cell" data-style="اماراتي">${chk(f.tailorType === "اماراتي")}<span>اماراتي</span></div></td>
+        <td colspan="6" rowspan="2">
+          <div class="qty-compact-box">
+            <span class="grey-cell" style="padding:3px 8px;border-radius:4px">العدد</span>
+            <input class="qty-compact-inp" data-f="qty" type="number" inputmode="numeric" value="${esc(f.qty)}" placeholder="1">
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2"><div class="opt-cell" data-style="قطري">${chk(f.tailorType === "قطري")}<span>قطري</span></div></td>
+        <td colspan="2"><div class="opt-cell" data-style="كويتي">${chk(f.tailorType === "كويتي")}<span>كويتي</span></div></td>
+      </tr>
+    </table>
+
+    <div class="sec-hdr">المقاسات</div>
+    <table class="tbl">
+      <tr>
+        <td rowspan="2" class="grey-cell">الطول</td>
+        <td rowspan="2" class="grey-cell">الكتف</td>
+        <td rowspan="2" class="grey-cell">طول اليد</td>
+        <td colspan="2" class="grey-cell">وسع الصدر</td>
+        <td rowspan="2" class="grey-cell">الرقبة</td>
+        <td rowspan="2" class="grey-cell">الكبك</td>
+        <td rowspan="2" class="grey-cell">مفصل</td>
+        <td rowspan="2" class="grey-cell">وسع الدور</td>
+        <td rowspan="2" class="grey-cell">كفة الدور</td>
+        <td rowspan="2" class="grey-cell">ملاحظة مقاس</td>
+      </tr>
+      <tr>
+        <td class="sub-grey-cell">صدر</td>
+        <td class="sub-grey-cell">وسط</td>
+      </tr>
+      <tr>
+        <td><input class="cell-inp" data-f="len" inputmode="decimal" value="${esc(f.len)}"></td>
+        <td><input class="cell-inp" data-f="shoulder" inputmode="decimal" value="${esc(f.shoulder)}"></td>
+        <td><input class="cell-inp" data-f="hand" inputmode="decimal" value="${esc(f.hand)}"></td>
+        <td><input class="cell-inp" data-f="chest" inputmode="decimal" value="${esc(f.chest)}"></td>
+        <td><input class="cell-inp" data-f="waist" inputmode="decimal" value="${esc(f.waist)}"></td>
+        <td><input class="cell-inp" data-f="neck" inputmode="decimal" value="${esc(f.neck)}"></td>
+        <td><input class="cell-inp" data-f="cuff" inputmode="decimal" value="${esc(f.cuff)}"></td>
+        <td><input class="cell-inp" data-f="mufsal" inputmode="decimal" value="${esc(f.mufsal)}"></td>
+        <td><input class="cell-inp" data-f="doorWidth" inputmode="decimal" value="${esc(f.doorWidth)}"></td>
+        <td><input class="cell-inp" data-f="doorHem" inputmode="decimal" value="${esc(f.doorHem)}"></td>
+        <td><input class="cell-inp" data-f="measureNote" value="${esc(f.measureNote)}"></td>
+      </tr>
+    </table>
+
+    <div class="row-15-17">
+      <div class="col-box">
+        <div class="zip-row" data-toggle="pocketHidden">${chk(f.pocketHidden)}<span>مخفي</span>${svgJabzoor("hidden")}</div>
+        <div class="zip-row" data-toggle="pocketVisible">${chk(f.pocketVisible)}<span>بائن</span>${svgJabzoor("visible")}</div>
+        <div class="zip-row" data-toggle="pocketFrame">${chk(f.pocketFrame)}<span>برواز</span>${svgJabzoor("frame")}</div>
       </div>
-      <div class="action-bar" style="margin-top:8px;">
-        ${showPrintBtn ? `<button class="btn btn-primary" style="padding:6px 12px; font-size:0.8rem;" onclick="markInvoicePrinted('${inv.id}', true)">طباعة ونقل للمطبوعة</button>` : `<button class="btn btn-outline" style="padding:6px 12px; font-size:0.8rem;" onclick="printInvoiceSheet('${inv.id}')">إعادة طباعة</button>`}
-        <button class="btn btn-outline" style="padding:6px 12px; font-size:0.8rem;" onclick="openBarcodeCard('${inv.id}')">بطاقة الباركود / الاستلام</button>
+      <div class="col-box">
+        <div class="zip-row" data-toggle="zipperHidden">${chk(f.zipperHidden)}<span>سحاب مخفي</span></div>
+        <div class="zip-row" data-toggle="zipperVisible">${chk(f.zipperVisible)}<span>سحاب باين</span></div>
+        <div class="grey-cell" style="padding:3px;border-bottom:1px solid var(--bdr)">ملاحظات الجيوب</div>
+        <div><input class="cell-inp" data-f="pocketNotes" value="${esc(f.pocketNotes)}" placeholder="ملاحظة..."></div>
+      </div>
+      <div class="col-box">
+        <div class="grey-cell" style="padding:3px;border-bottom:1px solid var(--bdr)">نوع الخياطة</div>
+        <div class="zip-row" data-toggle="sewingDoubleJeans">${chk(f.sewingDoubleJeans)}<span>دبل جينز</span></div>
+        <div class="zip-row" style="border-bottom:0" data-toggle="sewingMabroom">${chk(f.sewingMabroom)}<span>مبروم</span></div>
       </div>
     </div>
-  `;
-}
 
-function printInvoiceSheet(invId) {
-  const inv = state.invoices.find(x => x.id === invId);
-  if (!inv) return;
-  const printArea = document.getElementById('printArea');
-  const photoHtml = inv.options.modelPhoto
-    ? `<div style="margin-top:8px;"><strong>صورة الموديل:</strong><br><img src="${inv.options.modelPhoto}" style="max-height:130px; border:1px solid #000;"></div>`
-    : '';
-
-  printArea.innerHTML = `
-    <div class="print-sheet">
-      <div style="display:flex; justify-content:space-between; border-bottom:2px solid #000; padding-bottom:6px;">
-        <div><strong>${escapeHtml(state.shopName)}</strong> — فاتورة تفصيل #${inv.invoiceNumber}</div>
-        <div>التاريخ: ${escapeHtml(formatConfiguredDate(new Date(inv.createdAt)))}</div>
+    <div class="pocket-notes-row">
+      <div style="border-left:1px solid var(--bdr)">
+        <div class="grey-cell" style="padding:3px;border-bottom:1px solid var(--bdr)">ملاحظة للجبزور</div>
+        <input class="cell-inp" data-f="jabzoorNote" value="${esc(f.jabzoorNote)}" placeholder="اكتب ملاحظة الجبزور">
       </div>
-      <p>
-        <strong>العميل:</strong> ${escapeHtml(inv.customer.name)} |
-        <strong>الهاتف:</strong> ${escapeHtml(inv.customer.phone || '-')} |
-        <strong>القماش:</strong> ${escapeHtml(inv.fabric.name)} (كتلوج ${escapeHtml(inv.fabric.catalog)} — ${inv.fabric.yardsUsed} ياردة)
-      </p>
-      <p>
-        <strong>المقاسات (إنش):</strong>
-        الطول: ${inv.measurements.length || '-'} |
-        العرض: ${inv.measurements.chest || '-'} |
-        اليد: ${inv.measurements.sleeve || '-'} |
-        الكتف: ${inv.measurements.shoulder || '-'} |
-        الرقبة: ${inv.measurements.neck || '-'} |
-        الدور: ${inv.measurements.bottom || '-'} |
-        كفة الدور: 7 |
-        المفصل: ${inv.measurements.cuff || '-'}
-      </p>
-      <p>
-        <strong>الجيب العلوي:</strong> ${escapeHtml(inv.options.topPocketShape)} |
-        <strong>الشلق:</strong> ${inv.options.shalaq === 'yes' ? 'نعم' : 'لا'} |
-        <strong>اليد:</strong> ${inv.options.sleeveType === 'plain' ? 'سادة (+5")' : 'كبك (+0.5")'} |
-        <strong>الكبس:</strong> ${escapeHtml(inv.options.snapCatalog || '-')} / ${escapeHtml(inv.options.snapNum || '-')}
-      </p>
-      <p>
-        <strong>الإجمالي:</strong> ${inv.finance.total} |
-        <strong>المدفوع:</strong> ${inv.finance.paid} |
-        <strong>المتبقي:</strong> ${inv.finance.remaining}
-      </p>
-      ${photoHtml}
-      <div class="barcode-sticker">
-        <div>
-          <div style="font-size:0.8rem; font-weight:700;">ملصق باركود (للقص / الخياط / القرطاس عند الكي)</div>
-          <div style="font-size:0.85rem;">العميل: ${escapeHtml(inv.customer.name)} — فاتورة #${inv.invoiceNumber}</div>
+      <div>
+        <div class="grey-cell" style="padding:3px;border-bottom:1px solid var(--bdr)">ملاحظة جيب</div>
+        <input class="cell-inp" data-f="pocketNote" value="${esc(f.pocketNote)}" placeholder="اكتب ملاحظة الجيب">
+      </div>
+    </div>
+
+    <div class="row-15-17">
+      <div class="col-box">
+        <div class="grey-cell" style="padding:3px;border-bottom:1px solid var(--bdr)">أشكال الجيب العلوي</div>
+        <div class="shapes-4-grid">
+          ${[
+            ["muraaba", "مربع"],
+            ["aadi", "عادي"],
+            ["musaddas", "مسدس"],
+            ["mudiri", "مديري"]
+          ].map(([k, lbl]) => `
+            <div class="shape-4-item" data-topshape="${k}">
+              <span class="shape-4-lbl">${lbl}</span>
+              ${svgPocket(k)}
+              ${chk(f.topPocketShape === k)}
+            </div>
+          `).join("")}
         </div>
-        <div class="barcode-bars">||| ${escapeHtml(inv.barcode)} |||</div>
+      </div>
+
+      <div class="col-box">
+        <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--bdr)">
+          <div class="opt-cell" style="border-left:1px solid var(--bdr);padding:3px 2px" data-sidechoice="جيوب">${chk(f.sideChoice === "جيوب")}<span>جيوب</span></div>
+          <div class="opt-cell" style="padding:3px 2px" data-sidechoice="جيب يمين">${chk(f.sideChoice === "جيب يمين")}<span>جيب يمين</span></div>
+        </div>
+        <div class="sides-3-grid">
+          ${[
+            ["مربع", "مربع"],
+            ["مدور", "مدور"],
+            ["مخفي", "مخفي"]
+          ].map(([k, lbl]) => `
+            <div class="side-3-item" data-sideshape="${k}">
+              <span class="sub-grey-cell" style="width:100%;padding:2px 0">${lbl}</span>
+              ${chk(f.sideShape === k)}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="col-box">
+        <div class="grey-cell" style="padding:2px;border-bottom:1px solid var(--bdr)">رقم كتلوج الكبس</div>
+        <div style="border-bottom:1px solid var(--bdr)"><input class="cell-inp" data-f="snapCatalogNum" dir="ltr" value="${esc(f.snapCatalogNum)}" placeholder="اكتب الرقم"></div>
+        <div class="sub-grey-cell" style="padding:2px;border-bottom:1px solid var(--bdr)">رقم الكبس</div>
+        <div style="border-bottom:1px solid var(--bdr)"><input class="cell-inp" data-f="snapNum" dir="ltr" value="${esc(f.snapNum)}" placeholder="اكتب الرقم"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr">
+          <div class="opt-cell" style="border-left:1px solid var(--bdr);padding:3px 2px" data-toggle="buttonsChk">${chk(f.buttonsChk)}<span>ازرار</span></div>
+          <div class="opt-cell" style="padding:3px 2px" data-toggle="tarkeeba1">${chk(f.tarkeeba1)}<span>1 تركيبة</span></div>
+        </div>
       </div>
     </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--bdr)">
+      <div style="border-left:1px solid var(--bdr)">
+        <div class="grey-cell" style="padding:3px;border-bottom:1px solid var(--bdr)">أشكال الرقبة والقلاب</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr)">
+          <div class="opt-cell" style="border-left:1px solid var(--bdr);padding:4px 2px" data-toggle="collarFlapNormal">${chk(f.collarFlapNormal)}<span>قلاب عادي</span></div>
+          <div class="opt-cell" style="border-left:1px solid var(--bdr);padding:4px 2px" data-toggle="collarFlapFrench">${chk(f.collarFlapFrench)}<span>قلاب فرنسي</span></div>
+          <div class="opt-cell" style="padding:4px 2px" data-toggle="collarFlapRound">${chk(f.collarFlapRound)}<span>قلاب مدور</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="grey-cell" style="padding:3px;border-bottom:1px solid var(--bdr)">الرقبة والتفاصيل</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr)">
+          <div class="shape-4-item" style="border-bottom:0" data-toggle="collarPlain">
+            <span class="shape-4-lbl">سادة</span>
+            ${svgCollar("plain")}
+            ${chk(f.collarPlain)}
+          </div>
+          <div class="shape-4-item" style="border-bottom:0" data-toggle="collarChinese">
+            <span class="shape-4-lbl">صيني</span>
+            ${svgCollar("chinese")}
+            ${chk(f.collarChinese)}
+          </div>
+          <div class="shape-4-item" style="border-bottom:0;border-left:0" data-toggle="collarNeck">
+            <span class="shape-4-lbl">رقبة</span>
+            ${svgCollar("neck")}
+            ${chk(f.collarNeck)}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-hdr">خيارات الكبك والتفاصيل الإضافية</div>
+    <div class="cuff-top-grid">
+      <div class="cuff-top-item" data-toggle="handJabzoor">${chk(f.handJabzoor)}<span>جبزور يد</span></div>
+      <div class="cuff-top-item" data-toggle="cuffStuffed">${chk(f.cuffStuffed)}<span>كبك حشوه</span></div>
+      <div class="cuff-top-item" data-toggle="cuffPlain">${chk(f.cuffPlain)}<span>سادة</span></div>
+      <div class="cuff-top-item" data-toggle="halfSleeve">${chk(f.halfSleeve)}<span>نص كم</span></div>
+      <div class="cuff-top-item" style="grid-column:span 2" data-toggle="cuffFabric">${chk(f.cuffFabric)}<span>كبك قماش</span></div>
+    </div>
+
+    <div class="cuff-shapes-grid">
+      ${[
+        ["أشكال الكبك", "أشكال الكبك"],
+        ["كبك مربع", "كبك مربع"],
+        ["كبك مشطوف", "كبك مشطوف"],
+        ["كبك مدور", "كبك مدور"],
+        ["كم سادة", "كم سادة"]
+      ].map(([k, lbl]) => `
+        <div class="cuff-shape-item" data-cuffshape="${k}">
+          <span>${lbl}</span>
+          ${chk(f.cuffShape === k)}
+        </div>
+      `).join("")}
+    </div>
+
+    <div class="sheet-footer">${esc(shopName)} — نموذج تفصيل منظم وجاهز للطباعة والإدخال</div>
+  </div>
+
+  <button type="button" class="btn-gold no-print" id="btn_save_invoice">💾 حفظ الفاتورة وإرسالها للورشة</button>
   `;
-  window.print();
 }
 
-function renderCustomers() {
-  const q = (document.getElementById('customerSearchInput').value || '').trim().toLowerCase();
-  const map = new Map();
-  state.invoices.forEach(inv => {
-    const key = inv.customer.name.trim();
-    if (!map.has(key)) {
-      map.set(key, { name: inv.customer.name, phone: inv.customer.phone, orders: [] });
-    }
-    map.get(key).orders.push(inv);
+function bindExcelSheet() {
+  $("#btn_print").onclick = () => window.print();
+
+  document.querySelectorAll("[data-f]").forEach(inp => {
+    inp.oninput = () => {
+      const k = inp.dataset.f;
+      S.form[k] = inp.value;
+      if ((k === "total" || k === "paid") && S.form.total !== "") {
+        const rem = (parseFloat(S.form.total) || 0) - (parseFloat(S.form.paid) || 0);
+        S.form.remaining = String(rem);
+        const e = $( [data-f="remaining"] ); if (e) e.value = rem;
+      }
+      if (k === "fabricName") {
+        const t = S.shop?.fabricRules?.[inp.value.trim()];
+        if (t) { S.form.tailorUid = t; const e = $("#sel_tailor"); if (e) e.value = t; }
+      }
+      if (k === "fabricName") {
+        const hit = S.fabrics.find(x => x.name.trim() === inp.value.trim());
+        if (hit && $("#inp_cat")) {
+          S.form.catalogNum = hit.cat;
+          $("#inp_cat").value = hit.cat;
+        }
+      }
+    };
   });
 
-  const customers = [...map.values()].filter(c =>
-    c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q)
-  );
+  document.querySelectorAll("[data-style]").forEach(el => el.onclick = () => {
+    S.form.tailorType = S.form.tailorType === el.dataset.style ? "" : el.dataset.style;
+    go();
+  });
+  document.querySelectorAll("[data-topshape]").forEach(el => el.onclick = () => {
+    S.form.topPocketShape = S.form.topPocketShape === el.dataset.topshape ? "" : el.dataset.topshape;
+    go();
+  });
+  document.querySelectorAll("[data-sidechoice]").forEach(el => el.onclick = () => {
+    S.form.sideChoice = S.form.sideChoice === el.dataset.sidechoice ? "" : el.dataset.sidechoice;
+    go();
+  });
+  document.querySelectorAll("[data-sideshape]").forEach(el => el.onclick = () => {
+    S.form.sideShape = S.form.sideShape === el.dataset.sideshape ? "" : el.dataset.sideshape;
+    go();
+  });
+  document.querySelectorAll("[data-cuffshape]").forEach(el => el.onclick = () => {
+    S.form.cuffShape = S.form.cuffShape === el.dataset.cuffshape ? "" : el.dataset.cuffshape;
+    go();
+  });
 
-  const listEl = document.getElementById('customersList');
-  if (!customers.length) {
-    listEl.innerHTML = '<p style="color:var(--muted);">لا يوجد زبائن مسجلون بعد.</p>';
-    return;
+  document.querySelectorAll("[data-toggle]").forEach(el => el.onclick = () => {
+    const k = el.dataset.toggle;
+    S.form[k] = !S.form[k];
+    go();
+  });
+
+  $("#btn_save_invoice").onclick = async () => {
+    if (!S.form.customerName.trim()) {
+      S.msg = "يرجى كتابة اسم العميل قبل الحفظ";
+      return go();
+    }
+    try {
+      if (lockedOffline()) throw new Error("تجاوزت مدة العمل دون اتصال (3 أيام). اتصل بالإنترنت");
+      const n = Math.max(1, parseInt(S.form.qty) || 1);
+      const fam = S.form.familyName.trim() || (n >= FAM_MIN ? S.form.customerName.trim() + " (أسرة)" : "");
+      addDoc(collection(db, "shops", S.shopId, "invoices"), {
+        ...S.form, familyName: fam, famCode: fam ? "F" + hash(fam) : "",
+        custCode: "C" + S.form.phone.replace(/\D/g, ""),
+        pieces: Array.from({ length: n }, (_, i) => ({ code: "P" + S.form.invNum + "-" + (i + 1), stage: "قص" })),
+        stage: "قص", createdBy: S.user.uid, createdByName: myName(), createdAt: serverTimestamp()
+      }).catch(fail);
+      if (S.form.fabricName.trim() && S.form.catalogNum.trim()) {
+        if (!S.fabrics.some(x => x.name === S.form.fabricName.trim())) {
+          S.fabrics.push({ name: S.form.fabricName.trim(), cat: S.form.catalogNum.trim() });
+          updateDoc(doc(db, "shops", S.shopId), { fabrics: S.fabrics }).catch(() => {});
+        }
+      }
+      const nextNum = S.form.invNum + 1;
+      S.form = freshForm();
+      S.form.invNum = nextNum;
+      S.msg = "";
+      S.tab = "list";
+      go();
+    } catch (e) { fail(e); }
+  };
+}
+
+const C39 = {"0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw","5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn","C":"wnwnnwnnn","F":"nnwnwwnnn","P":"nnwnwnnwn","-":"nwnnnnwnw","*":"nwnnwnwnn"};
+function barcode(t) {
+  let x = 0, o = "";
+  for (const ch of "*" + t + "*") {
+    const p = C39[ch]; if (!p) continue;
+    for (let i = 0; i < 9; i++) { const w = p[i] === "w" ? 3 : 1; if (i % 2 === 0) o += `<rect x="${x}" y="0" width="${w}" height="40"/>`; x += w; }
+    x += 1;
   }
-
-  listEl.innerHTML = customers.map(c => `
-    <div class="invoice-item" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <div>
-        <strong>${escapeHtml(c.name)}</strong> — <span style="color:var(--muted);">${escapeHtml(c.phone || 'بدون هاتف')}</span>
-        <div style="font-size:0.8rem; color:var(--muted);">عدد الطلبات: ${c.orders.length}</div>
-      </div>
-      <button class="btn btn-outline" style="padding:6px 12px; font-size:0.82rem;" onclick="showCustomerProfile('${encodeURIComponent(c.name)}')">فتح المقاسات والطلبات</button>
-    </div>
-  `).join('');
+  return `<svg viewBox="0 0 ${x} 40" width="${Math.min(Math.round(x * 1.6), 200)}" height="40" preserveAspectRatio="none" style="display:block;margin:2px auto" fill="#000">${o}</svg>`;
 }
 
-function showCustomerProfile(encodedName) {
-  const name = decodeURIComponent(encodedName);
-  const orders = state.invoices.filter(i => i.customer.name === name);
-  const box = document.getElementById('customerDetailBox');
-  if (!orders.length) return;
-  const latest = orders[orders.length - 1];
+const LBL = {tailorType:"نوع التفصيل",qty:"العدد",fabricName:"القماش",catalogNum:"الكتلوج",len:"الطول",shoulder:"الكتف",hand:"طول اليد",chest:"صدر",waist:"وسط",neck:"الرقبة",cuff:"الكبك",mufsal:"مفصل",doorWidth:"وسع الدور",doorHem:"كفة الدور",measureNote:"ملاحظة مقاس",zipperHidden:"سحاب مخفي",zipperVisible:"سحاب باين",pocketHidden:"جبزور مخفي",pocketVisible:"جبزور بائن",pocketFrame:"جبزور برواز",pocketNotes:"ملاحظات الجيوب",jabzoorNote:"ملاحظة الجبزور",pocketNote:"ملاحظة جيب",sewingDoubleJeans:"دبل جينز",sewingMabroom:"مبروم",topPocketShape:"شكل الجيب العلوي",sideChoice:"الجيب الجانبي",sideShape:"شكل الجانبي",snapCatalogNum:"كتلوج الكبس",snapNum:"رقم الكبس",buttonsChk:"أزرار",tarkeeba1:"1 تركيبة",collarFlapNormal:"قلاب عادي",collarFlapFrench:"قلاب فرنسي",collarFlapRound:"قلاب مدور",collarPlain:"رقبة سادة",collarChinese:"رقبة صيني",collarNeck:"رقبة",handJabzoor:"جبزور يد",cuffStuffed:"كبك حشوه",cuffPlain:"كبك سادة",halfSleeve:"نص كم",cuffFabric:"كبك قماش",cuffShape:"شكل الكبك",deliveryNote:"ملاحظة الاستلام"};
+const detailsHtml = inv => `<table class="tbl" style="margin-top:6px">` + Object.entries(LBL).filter(([k]) => inv[k] !== "" && inv[k] !== false && inv[k] != null)
+  .map(([k, l]) => `<tr><td class="grey-cell" style="width:40%">${l}</td><td>${inv[k] === true ? "✓" : esc(inv[k])}</td></tr>`).join("") + `</table>`;
 
-  box.style.display = 'block';
-  box.innerHTML = `
-    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-      <h3 style="margin:0;">ملف الزبون: ${escapeHtml(name)}</h3>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.8rem;" onclick="printInvoiceSheet('${latest.id}')">طباعة المقاسات</button>
-        <button class="btn btn-primary" style="padding:6px 12px; font-size:0.8rem;" onclick="printCustomerOrders('${encodeURIComponent(name)}')">طباعة جميع الطلبات</button>
-      </div>
-    </div>
-    <p style="font-size:0.85rem; margin-top:8px;">
-      <strong>آخر مقاسات:</strong> الطول ${latest.measurements.length || '-'} | العرض ${latest.measurements.chest || '-'} | اليد ${latest.measurements.sleeve || '-'} | كفة الدور 7 | الجيب العلوي: ${escapeHtml(latest.options.topPocketShape)}
-    </p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>رقم الفاتورة</th><th>القماش / الكتلوج</th><th>الياردات</th><th>الإجمالي</th><th>المتبقي</th><th>طباعة</th></tr>
-        </thead>
-        <tbody>
-          ${orders.map(o => `
-            <tr>
-              <td>#${o.invoiceNumber}</td>
-              <td>${escapeHtml(o.fabric.name)} (${escapeHtml(o.fabric.catalog)})</td>
-              <td>${o.fabric.yardsUsed}</td>
-              <td>${o.finance.total}</td>
-              <td>${o.finance.remaining}</td>
-              <td><button class="btn btn-outline" style="padding:4px 8px; font-size:0.75rem;" onclick="printInvoiceSheet('${o.id}')">طباعة</button></td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
+const head = inv => `<h2 style="text-align:center">${esc(S.shop?.name || "")}</h2><div>فاتورة رقم: <b>${esc(inv.invNum)}</b> — العميل: <b>${esc(inv.customerName)}</b>${canMoney() ? ` — هاتف: <span dir="ltr">${esc(inv.phone)}</span>` : ""}</div>`;
+const finHtml = inv => `<div class="pg">${head(inv)}<table class="tbl" style="margin-top:8px">${[["القماش", inv.fabricName], ["الكتلوج", inv.catalogNum], ["نوع التفصيل", inv.tailorType], ["الكمية", inv.qty || pcs(inv).length], ["تاريخ التسليم", inv.deliveryDate], ["المبلغ الإجمالي", inv.total], ["المدفوع", inv.paid], ["المتبقي", inv.remaining]].map(([a, b]) => `<tr><td class="grey-cell">${a}</td><td>${esc(b || "")}</td></tr>`).join("")}</table></div>`;
+const prodHtml = inv => pcs(inv).map(p => `<div class="pg">${head(inv)}<div style="margin:6px 0">القطعة: <b dir="ltr">${esc(p.code)}</b>${barcode(p.code)}الخياط: ${esc(mName(inv.tailorUid))} — التسليم: ${esc(inv.deliveryDate || "")}</div>${detailsHtml(inv)}</div>`).join("");
+const lblHtml = inv => [...pcs(inv).map(p => [p.code, inv.customerName]), inv.custCode && [inv.custCode, "باركود العميل: " + inv.customerName], inv.famCode && [inv.famCode, "باركود الأسرة: " + inv.familyName]].filter(Boolean)
+  .map(([c, n]) => `<div style="display:inline-block;border:1px dashed #000;padding:6px;margin:4px;text-align:center">${barcode(c)}<div dir="ltr"><b>${esc(c)}</b></div><div>${esc(n)}</div></div>`).join("");
+const backupHtml = () => S.invoices.map(i => finHtml(i) + prodHtml(i)).join("");
+function printDoc(html) {
+  let pa = $("#pa"); if (!pa) { pa = document.createElement("div"); pa.id = "pa"; document.body.appendChild(pa); }
+  pa.innerHTML = html; document.body.classList.add("printing");
+  window.onafterprint = () => document.body.classList.remove("printing");
+  setTimeout(() => window.print(), 80);
 }
 
-function printCustomerOrders(encodedName) {
-  const name = decodeURIComponent(encodedName);
-  const orders = state.invoices.filter(i => i.customer.name === name);
-  if (!orders.length) return;
-  const printArea = document.getElementById('printArea');
-  printArea.innerHTML = orders.map(o => `
-    <div class="print-sheet">
-      <h3>${escapeHtml(state.shopName)} — طلب #${o.invoiceNumber} للزبون: ${escapeHtml(name)}</h3>
-      <p>القماش: ${escapeHtml(o.fabric.name)} (كتلوج ${escapeHtml(o.fabric.catalog)}) | الياردات: ${o.fabric.yardsUsed}</p>
-      <p>الطول: ${o.measurements.length || '-'} | العرض: ${o.measurements.chest || '-'} | اليد: ${o.measurements.sleeve || '-'} | الجيب العلوي: ${escapeHtml(o.options.topPocketShape)}</p>
-      <p>الإجمالي: ${o.finance.total} | المدفوع: ${o.finance.paid} | المتبقي: ${o.finance.remaining}</p>
+function gate() {
+  const sh = S.shop || {};
+  if (S.me.disabled) return "تم تعطيل حسابك من قبل المشرف";
+  if (S.me.deviceId && S.me.deviceId !== DEV) return "حسابك مرتبط بجهاز آخر. اطلب من المشرف إلغاء ربط الجهاز القديم";
+  if (lockedOffline()) return "تجاوزت مدة العمل دون اتصال (3 أيام). اتصل بالإنترنت للمزامنة والتحقق — بياناتك محفوظة";
+  if (sh.status === "pending") return "المحل بانتظار موافقة مالك النظام";
+  if (sh.status === "approved") return "تمت الموافقة على المحل — يُدخل المدير الرئيسي رمز التفعيل";
+  if (sh.status === "suspended") return "ترخيص المحل موقوف. تواصل مع مالك النظام";
+  if (sh.expires && sh.expires < Date.now()) return "انتهى الاشتراك السنوي للمحل. يلزم التجديد";
+  return "";
+}
+function licForm() {
+  return S.shop?.status === "approved" && S.me.role === "owner"
+    ? `<label>رمز التفعيل (16 خانة)</label><input id="lic" dir="ltr" placeholder="A7K9-M2PX-8B4Q-L6TZ"><button class="btn-gold" id="lic_ok">تفعيل</button>` : "";
+}
+function bindLic() {
+  const b = $("#lic_ok"); if (!b) return;
+  b.onclick = () => {
+    if ($("#lic").value.trim().toUpperCase() !== S.shop.licenseCode) { S.msg = "رمز التفعيل غير صحيح"; return go(); }
+    updateDoc(doc(db, "shops", S.shopId), { status: "active" }).catch(fail);
+  };
+}
+
+const stuck = i => [...new Set(pcs(i).filter(p => p.stage !== "مسلّم").map(p => p.stage))].map(s => s + " — " + DEPT[s] + (s === "خياطة" && i.tailorUid ? " " + mName(i.tailorUid) : "")).join("، ");
+function alertsHtml() {
+  if (!(S.me.role === "direct" || can("dash"))) return "";
+  const t = ymd(), tm = ymd(1), open = S.invoices.filter(i => i.deliveryDate && i.stage !== "مسلّم");
+  const line = (h, a, bg) => a.length ? `<div class="err-box no-print" style="background:${bg}">${h}: ${a.map(i => "#" + esc(i.invNum) + " " + esc(i.customerName) + " (" + esc(stuck(i)) + ")").join("، ")}</div>` : "";
+  return line("⏰ تسليم غداً", open.filter(i => i.deliveryDate === tm), "#fffbeb") + line("📦 تسليم اليوم", open.filter(i => i.deliveryDate === t), "#eff6ff") + line("⚠️ متأخرة عن موعدها", open.filter(i => i.deliveryDate < t), "#fef2f2");
+}
+
+const addLog = (inv, code, from, to, res) => addDoc(collection(db, "shops", S.shopId, "logs"), { invId: inv.id, invNum: inv.invNum || "", code, from, to, res, by: S.user.uid, byName: myName(), at: serverTimestamp() }).catch(() => {});
+function advance(invId, code) {
+  if (lockedOffline()) return fail(new Error("انتهت مدة العمل دون اتصال"));
+  const inv = S.invoices.find(i => i.id === invId); if (!inv) return;
+  const P = pcs(inv).map(p => ({ ...p })), p = P.find(x => x.code === code);
+  const next = STAGES[STAGES.indexOf(p.stage) + 1]; if (!next) return;
+  const from = p.stage; p.stage = next;
+  const low = Math.min(...P.map(x => STAGES.indexOf(x.stage)));
+  updateDoc(doc(db, "shops", S.shopId, "invoices", invId), { pieces: P, stage: STAGES[low], stageBy: S.user.uid }).catch(fail);
+  addLog(inv, code, from, next, "ok");
+}
+function scanHandle(code) {
+  code = code.trim().toUpperCase();
+  const inv = S.invoices.find(i => pcs(i).some(p => p.code === code));
+  if (!inv) { S.q = code; S.tab = "list"; return go(); }
+  const p = pcs(inv).find(x => x.code === code), ws = WORKER_STAGE[S.me.role];
+  S.msg = "";
+  if (ws && STAGES.indexOf(p.stage) > STAGES.indexOf(ws)) { addLog(inv, code, ws, "", "dup"); S.msg = "⚠️ تنبيه: مرحلة «" + ws + "» أُنجزت لهذه القطعة سابقاً (تكرار)"; }
+  else if (ws && p.stage !== ws) { addLog(inv, code, ws, "", "deny"); S.msg = "⛔ القطعة لم تصل إلى مرحلتك (المرحلة الحالية: " + p.stage + ")"; }
+  S.scanned = { id: inv.id, code }; go();
+}
+async function openCam() {
+  if (!("BarcodeDetector" in window)) { S.msg = "المتصفح لا يدعم المسح بالكاميرا، اكتب الرمز يدوياً أو استخدم قارئ باركود"; return go(); }
+  const v = $("#cam"); v.style.display = "block";
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    v.srcObject = st; await v.play();
+    const det = new BarcodeDetector({ formats: ["code_39", "qr_code"] }), stop = () => st.getTracks().forEach(t => t.stop());
+    const tick = async () => { if (!v.isConnected) return stop(); const r = await det.detect(v).catch(() => []); if (r[0]) { stop(); return scanHandle(r[0].rawValue); } requestAnimationFrame(tick); };
+    tick();
+  } catch (e) { fail(e); }
+}
+
+const invLine = i => `<div style="padding:5px 0;border-top:1px solid var(--bdr)"><b>#${esc(i.invNum)} ${esc(i.customerName)}</b>${canMoney() ? ` <span dir="ltr">${esc(i.phone)}</span>` : ""} • تسليم: ${esc(i.deliveryDate || "-")} • قطع: ${pcs(i).length} • ${pcs(i).map(p => esc(p.code) + ": " + esc(p.stage)).join(" | ")}</div>`;
+
+function invCard(inv) {
+  const r = S.me.role, hl = S.scanned?.code, pb = (k, t) => `<button class="btn-sm dk" data-pr="${k}|${inv.id}">${t}</button>`;
+  return `<div class="inv-card">
+    <div class="inv-card-top"><b>#${esc(inv.invNum || "-")} — ${esc(inv.customerName)}</b><span class="badge-stage">${esc(inv.stage)}</span></div>
+    <div style="font-size:11.5px;color:var(--sub-lbl);margin-top:4px">${esc(inv.fabricName || "")} ${inv.catalogNum ? "• كتلوج: " + esc(inv.catalogNum) : ""} • ${esc(inv.tailorType || "")} • تسليم: ${esc(inv.deliveryDate || "-")} ${inv.familyName ? "• أسرة: " + esc(inv.familyName) : ""} ${inv.tailorUid ? "• الخياط: " + esc(mName(inv.tailorUid)) : ""}</div>
+    ${canMoney() ? `<div style="font-size:11.5px;margin-top:4px">الإجمالي: <b>${esc(inv.total || 0)}</b> | المدفوع: <b>${esc(inv.paid || 0)}</b> | المتبقي: <b style="color:var(--err)">${esc(inv.remaining || 0)}</b> | <span dir="ltr">${esc(inv.phone || "")}</span></div>` : ""}
+    ${pcs(inv).map(p => { const nx = STAGES[STAGES.indexOf(p.stage) + 1]; const ok = nx && (WORKER_STAGE[r] === p.stage || ["owner", "supervisor"].includes(r) || (r === "direct" && p.stage === "جاهز"));
+      return `<div class="pc-row ${p.code === hl ? "hl" : ""}"><b dir="ltr">${esc(p.code)}</b><span class="badge-stage">${esc(p.stage)}</span>${ok ? `<button class="btn-sm dk no-print" data-adv="${inv.id}|${esc(p.code)}">إنهاء ← ${nx}</button>` : ""}</div>`; }).join("")}
+    <div class="no-print" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">${canMoney() ? pb("fin", "🧾 فاتورة مالية") : ""}${pb("prod", "📋 ورقة إنتاج")}${(r === "sticker" || ["owner", "supervisor", "direct"].includes(r)) ? pb("lbl", "🏷️ ملصقات") : ""}</div>
+  </div>`;
+}
+function bindInvoices() {
+  document.querySelectorAll("[data-adv]").forEach(b => b.onclick = () => { const [id, code] = b.dataset.adv.split("|"); advance(id, code); });
+  document.querySelectorAll("[data-pr]").forEach(b => b.onclick = () => { const [k, id] = b.dataset.pr.split("|"), inv = S.invoices.find(i => i.id === id); printDoc(k === "fin" ? finHtml(inv) : k === "prod" ? prodHtml(inv) : lblHtml(inv)); });
+  const q = $("#q"); if (q) q.onchange = () => { S.q = q.value; go(); };
+}
+
+function viewList() {
+  const ws = WORKER_STAGE[S.me.role], q = (S.q || "").trim().toLowerCase();
+  let rows = S.invoices.filter(i => !ws || pcs(i).some(p => p.stage === ws));
+  if (q) rows = rows.filter(i => [i.customerName, i.phone, i.invNum, i.custCode, i.familyName, i.famCode, ...pcs(i).map(p => p.code)].join(" ").toLowerCase().includes(q));
+  return `<div class="auth-card no-print"><input id="q" placeholder="بحث: اسم العميل / هاتف / رقم فاتورة / باركود قطعة أو عميل أو أسرة" value="${esc(S.q || "")}"></div>` + (rows.map(invCard).join("") || `<div class="auth-card"><p>لا توجد نتائج.</p></div>`);
+}
+function viewScan() {
+  const sc = S.scanned && S.invoices.find(i => i.id === S.scanned.id);
+  return `<div class="auth-card no-print"><h3>مسح باركود القطعة</h3><input id="scan_in" dir="ltr" placeholder="امسح أو اكتب الباركود (مثال: P12-1)" style="text-transform:uppercase"><button class="btn-gold" id="scan_go">بحث / فتح القطعة</button><button class="btn-dark" id="scan_cam">📷 المسح بالكاميرا</button><video id="cam" playsinline style="width:100%;display:none;margin-top:8px;border-radius:8px"></video></div>`
+    + (sc ? invCard(sc) + `<div class="auth-card"><h3>تفاصيل الطلب والقياسات</h3>${detailsHtml(sc)}</div>` : "");
+}
+function viewDash() {
+  const ps = S.invoices.flatMap(i => pcs(i)), t = ymd(), open = S.invoices.filter(i => i.stage !== "مسلّم"), due = open.filter(i => i.deliveryDate === t);
+  return `<div class="auth-card"><h3>القطع في كل مرحلة</h3><div class="dash-grid">${STAGES.slice(1).map(s => `<div class="dash-box"><b>${ps.filter(p => p.stage === s).length}</b>${s}</div>`).join("")}</div></div>
+    <div class="auth-card"><h3>مستحقة للتسليم اليوم (${due.length})</h3>${due.map(invLine).join("") || "<p>لا يوجد</p>"}</div>
+    <div class="auth-card"><h3>الطلبات الجارية (${open.length})</h3>${open.slice(0, 40).map(invLine).join("") || "<p>لا يوجد</p>"}</div>`;
+}
+function viewFam() {
+  const g = {}; S.invoices.filter(i => i.familyName).forEach(i => (g[i.familyName] ||= []).push(i));
+  const names = Object.keys(g);
+  return names.length ? names.map(n => `<div class="inv-card"><b>${esc(n)}</b> <span class="badge-stage">${g[n].reduce((a, i) => a + pcs(i).length, 0)} قطعة</span> <span dir="ltr" style="font-size:10px">${esc(g[n][0].famCode || "")}</span>${g[n].map(invLine).join("")}</div>`).join("")
+    : `<div class="auth-card"><p>لا توجد أسر بعد. تُنشأ تلقائياً عند ${FAM_MIN} قطع فأكثر، أو بكتابة اسم الأسرة في الفاتورة.</p></div>`;
+}
+function viewRep() {
+  const ok = S.logs.filter(l => l.res === "ok"), bad = S.logs.filter(l => l.res !== "ok"), t = ymd();
+  const emp = {}; ok.forEach(l => { const e = (emp[l.byName || l.by] ||= {}); e[l.from] = (e[l.from] || 0) + 1; });
+  const late = S.invoices.filter(i => i.deliveryDate && i.deliveryDate < t && i.stage !== "مسلّم");
+  const sum = k => S.invoices.reduce((a, i) => a + (parseFloat(i[k]) || 0), 0);
+  const asg = {}; S.invoices.forEach(i => { if (i.tailorUid) { const n = mName(i.tailorUid) || "—"; asg[n] = (asg[n] || 0) + pcs(i).filter(p => p.stage !== "مسلّم").length; } });
+  const tm = l => l.at?.toDate ? l.at.toDate().toLocaleString("ar") : "";
+  const card = (h, b) => `<div class="auth-card"><h3>${h}</h3>${b || "<p>لا يوجد</p>"}</div>`;
+  return `<button class="btn-gold no-print" id="bk">🖨️ نسخة احتياطية PDF (طباعة ← حفظ كـ PDF)</button>`
+    + card("إنتاج كل موظف", Object.entries(emp).map(([n, e]) => `<div class="pc-row"><b>${esc(n)}</b><span>${Object.entries(e).map(([s, c]) => esc(s) + ": " + c).join(" | ")}</span></div>`).join(""))
+    + (canMoney() ? card("الفواتير والمدفوعات", `<div>الإجمالي: <b>${sum("total")}</b> | المدفوع: <b>${sum("paid")}</b> | المتبقي: <b style="color:var(--err)">${sum("remaining")}</b></div>`) : "")
+    + card("طلبات متأخرة (" + late.length + ")", late.map(invLine).join(""))
+    + card("القطع الجارية لكل خياط", Object.entries(asg).map(([n, c]) => `<div class="pc-row"><b>${esc(n)}</b><span>${c}</span></div>`).join(""))
+    + card("تنبيهات: تكرار أو مرحلة غير مسموحة", bad.slice(0, 30).map(l => `<div class="pc-row"><span>${esc(l.code)} • ${l.res === "dup" ? "تكرار" : "غير مسموح"} • ${esc(l.byName || "")}</span><span>${tm(l)}</span></div>`).join(""))
+    + card("سجل حركة القطع", ok.slice(0, 40).map(l => `<div class="pc-row"><span dir="ltr">${esc(l.code)}</span><span>${esc(l.from)} ← ${esc(l.to)} • ${esc(l.byName || "")}</span><span>${tm(l)}</span></div>`).join(""));
+}
+function viewRules() {
+  const T = tailors(), R = S.shop?.fabricRules || {};
+  return `<div class="auth-card"><h3>إضافة قماش جديد للكتلوج</h3>
+    <label>اسم القماش</label><input id="new_fab_name" placeholder="مثال: سميراميس ياباني">
+    <label>رقم الكتلوج</label><input id="new_fab_cat" dir="ltr" placeholder="مثال: CAT-107">
+    <button class="btn-gold" id="add_fab_btn">حفظ القماش</button></div>
+    <div class="auth-card"><h3>ربط الأقمشة بالخياطين</h3>${T.length ? S.fabrics.map(f => `<label>${esc(f.name)} (${esc(f.cat)})</label><select data-rule="${esc(f.name)}"><option value="">بدون</option>${T.map(m => `<option value="${m.id}" ${R[f.name] === m.id ? "selected" : ""}>${esc(m.name || m.email)}</option>`).join("")}</select>`).join("") : "<p>أضف خياطين معتمدين أولاً من تبويب الطاقم.</p>"}</div>`;
+}
+function renderMembers() {
+  const own = S.me.role === "owner";
+  return `
+    <div class="auth-card" style="text-align:center">
+      <h3>كود ربط الموظفين والمشرفين</h3>
+      ${makeQrSvgMatrix(S.shopId)}
+      <div style="font-size:18px;font-weight:800;margin-top:6px;letter-spacing:2px" dir="ltr">${esc(S.shopId)}</div>
+      <div style="font-size:11.5px;color:var(--sub-lbl)">يُدخل المشرف أو الموظف هذا الكود للانضمام، ثم يعتمده المدير الرئيسي</div>
     </div>
-  `).join('');
-  window.print();
+    ${S.members.map(m => `
+      <div class="inv-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><b>${esc(m.name || m.email || m.id.slice(0, 6))}</b><br><span class="badge-stage">${ROLES[m.role] || m.role}</span>${m.disabled ? ` <b style="color:var(--err)">معطّل</b>` : ""}</div>
+          ${m.approved ? `<span style="font-size:12px;color:#2f855a;font-weight:800">مفعّل ✓</span>`
+            : (own ? `<button class="btn-gold" style="width:auto;padding:6px 12px;margin:0" data-ok="${m.id}">اعتماد وتفعيل</button>` : `<span style="font-size:11.5px;color:var(--sub-lbl)">بانتظار المدير الرئيسي</span>`)}
+        </div>
+        ${m.approved && m.id !== S.user.uid && m.role !== "owner" ? `<div class="no-print" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">
+          <button class="btn-sm dk" data-dis="${m.id}">${m.disabled ? "إعادة التفعيل" : "تعطيل الحساب"}</button>
+          ${m.deviceId ? `<button class="btn-sm dk" data-dev="${m.id}">إلغاء ربط الجهاز</button>` : ""}</div>` : ""}
+        ${own && m.role === "supervisor" && m.approved ? `<div style="margin-top:7px;font-size:11px;display:flex;gap:8px;flex-wrap:wrap">${[["all", "كل الصلاحيات"], ...Object.entries(PERM)].map(([k, l]) => `<span style="display:inline-flex;align-items:center;gap:3px;cursor:pointer" data-perm="${m.id}|${k}"><span class="chk-btn ${(m.perms ?? ["all"]).includes("all") || (m.perms ?? []).includes(k) ? "on" : ""}">${(m.perms ?? ["all"]).includes("all") || (m.perms ?? []).includes(k) ? "✓" : ""}</span>${l}</span>`).join("")}</div>` : ""}
+      </div>`).join("")}`;
+}
+function bindMembers() {
+  const ref = id => doc(db, "shops", S.shopId, "members", id), find = id => S.members.find(x => x.id === id);
+  document.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => updateDoc(ref(b.dataset.ok), { approved: true, ...(find(b.dataset.ok).role === "supervisor" ? { perms: ["all"] } : {}) }).catch(fail));
+  document.querySelectorAll("[data-dis]").forEach(b => b.onclick = () => updateDoc(ref(b.dataset.dis), { disabled: !find(b.dataset.dis).disabled }).catch(fail));
+  document.querySelectorAll("[data-dev]").forEach(b => b.onclick = () => updateDoc(ref(b.dataset.dev), { deviceId: null }).catch(fail));
+  document.querySelectorAll("[data-perm]").forEach(b => b.onclick = () => {
+    const [id, k] = b.dataset.perm.split("|"); let p = find(id).perms ?? ["all"];
+    if (k === "all") p = p.includes("all") ? [] : ["all"]; else { p = p.filter(x => x !== "all"); p = p.includes(k) ? p.filter(x => x !== k) : [...p, k]; }
+    updateDoc(ref(id), { perms: p }).catch(fail);
+  });
 }
 
-function previewSelectedCatalogYards() {
-  const fname = document.getElementById('fabricNameInput').value.trim();
-  const cat = document.getElementById('catalogNumInput').value.trim();
-  const found = state.fabrics.find(f => f.name === fname && String(f.catalog).trim() === cat);
-  const el = document.getElementById('selectedCatalogStockReadout');
-  if (found) {
-    el.value = `الرصيد الحالي: ${Number(found.yards).toFixed(2)} ياردة (عرض ${found.width}")`;
-    document.getElementById('catalogYardsInput').value = found.yards;
-  } else {
-    el.value = fname && cat ? 'كتلوج جديد — سيتم إنشاؤه عند الحفظ' : 'أدخل اسم القماش ورقم الكتلوج';
-  }
+const genCode = () => { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", g = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), b => c[b % c.length]).join(""); return [g(), g(), g(), g()].join("-"); };
+async function loadSys() { S.sysShops = (await getDocs(collection(db, "shops"))).docs.map(d => ({ id: d.id, ...d.data() })); go(); }
+function viewSys() {
+  if (!S.sysShops) { loadSys().catch(fail); return `<div class="auth-card">جارٍ التحميل…</div>`; }
+  const now = Date.now(), ST = { pending: "بانتظار الموافقة", approved: "بانتظار التفعيل", active: "نشط", suspended: "موقوف" };
+  return `<div class="auth-card"><h3>لوحة مالك النظام (${S.sysShops.length} محل)</h3><button class="btn-dark" id="sys_back">رجوع</button></div>` + S.sysShops.map(s => {
+    const st = s.status || "active", ex = s.expires && s.expires < now, btn = (a, t) => `<button class="btn-sm dk" data-sys="${a}|${s.id}">${t}</button>`;
+    return `<div class="inv-card"><b>${esc(s.name)}</b> <span dir="ltr">${esc(s.id)}</span> <span class="badge-stage">${ex ? "منتهي" : ST[st] || st}</span>
+      <div style="font-size:11px;margin-top:3px">هاتف: ${esc(s.phone || "-")} • ينتهي: ${s.expires ? new Date(s.expires).toLocaleDateString("ar") : "-"} • الرمز: <span dir="ltr">${esc(s.licenseCode || "-")}</span></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">${st === "pending" ? btn("approve", "موافقة وإصدار رمز") : ""}${st === "active" ? btn("suspend", "إيقاف") : ""}${st === "suspended" ? btn("resume", "إعادة تفعيل") : ""}${st !== "pending" ? btn("renew", "تجديد سنة") : ""}</div></div>`;
+  }).join("");
+}
+function bindSys() {
+  const b = $("#sys_back"); if (b) b.onclick = () => { S.tab = "list"; S.sysShops = null; go(); };
+  document.querySelectorAll("[data-sys]").forEach(x => x.onclick = async () => {
+    const [a, id] = x.dataset.sys.split("|"), s = S.sysShops.find(z => z.id === id);
+    const d = a === "approve" ? { status: "approved", licenseCode: genCode(), expires: Date.now() + 365 * 864e5 } : a === "suspend" ? { status: "suspended" } : a === "resume" ? { status: "active" } : { expires: Math.max(Date.now(), s.expires || 0) + 365 * 864e5 };
+    try { await updateDoc(doc(db, "shops", id), d); await loadSys(); } catch (e) { fail(e); }
+  });
 }
 
-function promptWidthAndSaveFabric() {
-  const name = document.getElementById('fabricNameInput').value.trim();
-  const catalog = document.getElementById('catalogNumInput').value.trim();
-  const yardsVal = parseFloat(document.getElementById('catalogYardsInput').value);
-
-  if (!name || !catalog || isNaN(yardsVal)) {
-    alert('يرجى إدخال اسم القماش، رقم الكتلوج، وعدد الياردات.');
-    return;
-  }
-
-  const widthChoice = prompt('هل عرض الطاقة 58 إنش أم 36 إنش؟ اكتب 58 أو 36:', '58');
-  if (widthChoice === null) return;
-  const width = (String(widthChoice).trim() === '36') ? 36 : 58;
-
-  const tailorsRaw = document.getElementById('suggestedTailorsInput').value.trim();
-  const suggestedTailors = tailorsRaw ? tailorsRaw.split(/[,،]/).map(s => s.trim()).filter(Boolean) : [];
-
-  const existing = state.fabrics.find(f => f.name === name && String(f.catalog).trim() === catalog);
-  if (existing) {
-    existing.yards = Number(yardsVal.toFixed(2));
-    existing.width = width;
-    if (suggestedTailors.length) existing.suggestedTailors = suggestedTailors;
-  } else {
-    state.fabrics.push({
-      id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-      name,
-      catalog,
-      yards: Number(yardsVal.toFixed(2)),
-      width,
-      suggestedTailors
+const VIEWS = { sheet: renderExcelSheet, scan: viewScan, list: viewList, dash: viewDash, fam: viewFam, rep: viewRep, rules: viewRules, members: renderMembers, sys: viewSys };
+const BINDS = {
+  sheet: bindExcelSheet, list: bindInvoices, dash() {}, fam() {}, members: bindMembers, sys: bindSys,
+  scan() { $("#scan_go").onclick = () => $("#scan_in").value && scanHandle($("#scan_in").value); $("#scan_in").onkeydown = e => e.key === "Enter" && $("#scan_go").click(); $("#scan_cam").onclick = openCam; bindInvoices(); },
+  rep() { $("#bk").onclick = () => printDoc(backupHtml()); },
+  rules() {
+    const addBtn = $("#add_fab_btn");
+    if (addBtn) addBtn.onclick = () => {
+      const name = ($("#new_fab_name")?.value || "").trim();
+      const cat = ($("#new_fab_cat")?.value || "").trim();
+      if (!name || !cat) { S.msg = "اكتب اسم القماش ورقم الكتلوج"; return go(); }
+      const next = [...S.fabrics.filter(x => x.name !== name), { name, cat }];
+      S.fabrics = next;
+      updateDoc(doc(db, "shops", S.shopId), { fabrics: next }).then(() => { S.msg = ""; go(); }).catch(fail);
+    };
+    document.querySelectorAll("ج[data-rule]").forEach(sel => sel.onchange = () => {
+      const R = { ...(S.shop.fabricRules || {}) }; if (sel.value) R[sel.dataset.rule] = sel.value; else delete R[sel.dataset.rule];
+      S.shop.fabricRules = R; updateDoc(doc(db, "shops", S.shopId), { fabricRules: R }).catch(fail);
     });
   }
+};
 
-  saveState();
-  renderAll();
-  previewSelectedCatalogYards();
-  alert(`تم حفظ القماش "${name}" — الكتلوج "${catalog}" برصيد ${yardsVal} ياردة وعرض ${width} إنش.`);
-}
-
-function deleteFabric(id) {
-  if (!confirm('حذف هذا الكتلوج من المخزون؟')) return;
-  state.fabrics = state.fabrics.filter(f => f.id !== id);
-  saveState();
-  renderAll();
-}
-
-function renderFabrics() {
-  const tbody = document.getElementById('fabricsTableBody');
-  const totalYards = state.fabrics.reduce((sum, f) => sum + (Number(f.yards) || 0), 0);
-  document.getElementById('totalShopYardsBadge').textContent = `إجمالي الياردات: ${totalYards.toFixed(2)}`;
-
-  if (!state.fabrics.length) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">لا توجد أقمشة أو كتلوجات مضافة.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = state.fabrics.map(f => `
-    <tr>
-      <td><strong>${escapeHtml(f.name)}</strong></td>
-      <td>${escapeHtml(f.catalog)}</td>
-      <td>${f.width} إنش</td>
-      <td><strong>${Number(f.yards).toFixed(2)}</strong> ياردة</td>
-      <td>${escapeHtml((f.suggestedTailors || []).join('، ') || '-')}</td>
-      <td><button class="btn btn-danger" style="padding:4px 8px; font-size:0.75rem;" onclick="deleteFabric('${f.id}')">حذف</button></td>
-    </tr>
-  `).join('');
-}
-
-function lookupBarcodeOrder() {
-  const code = document.getElementById('barcodeInputCode').value.trim();
-  if (!code) return;
-  const inv = state.invoices.find(i =>
-    String(i.barcode).trim() === code ||
-    String(i.invoiceNumber).trim() === code ||
-    i.id.toLowerCase() === code.toLowerCase()
-  );
-  const area = document.getElementById('barcodeResultArea');
-  if (!inv) {
-    area.innerHTML = '<div class="stock-alert-danger" style="display:block;">لم يتم العثور على فاتورة بهذا الباركود.</div>';
-    return;
-  }
-  openBarcodeCard(inv.id);
-}
-
-function openBarcodeCard(invId) {
-  openTab('barcodeTab');
-  const inv = state.invoices.find(x => x.id === invId);
-  if (!inv) return;
-  document.getElementById('barcodeInputCode').value = inv.barcode;
-
-  const fabRec = state.fabrics.find(f => f.name === inv.fabric.name && String(f.catalog) === String(inv.fabric.catalog));
-  const suggested = (fabRec && fabRec.suggestedTailors) ? fabRec.suggestedTailors : [];
-  const allTailors = state.supervisors.filter(s => s.role === 'tailor').map(s => s.name);
-
-  const area = document.getElementById('barcodeResultArea');
-  const remClass = inv.finance.remaining > 0 ? 'rem-due' : 'rem-clear';
-  const remText = inv.finance.remaining > 0 ? `${inv.finance.remaining} متبقي` : 'خالص (0 متبقي)';
-
-  area.innerHTML = `
-    <div class="pickup-card">
-      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-        <h3 style="margin:0; font-size:1.2rem;">فاتورة #${inv.invoiceNumber} — ${escapeHtml(inv.customer.name)}</h3>
-        <span class="role-badge" style="background:${inv.delivered ? 'var(--success)' : 'var(--accent)'};">
-          ${inv.delivered ? 'تم التسليم' : 'قيد المتابعة / جاهز للاستلام'}
-        </span>
-      </div>
-
-      <p style="margin:8px 0;">
-        القماش: <strong>${escapeHtml(inv.fabric.name)}</strong> (كتلوج ${escapeHtml(inv.fabric.catalog)}) |
-        الجيب العلوي: <strong>${escapeHtml(inv.options.topPocketShape)}</strong>
-      </p>
-
-      <div style="background:rgba(148,163,184,0.08); border:1px solid var(--border); border-radius:10px; padding:14px; margin:12px 0;">
-        <div style="font-size:0.85rem; color:var(--muted); margin-bottom:6px;">بيانات الدفع والاستلام:</div>
-        <div class="grid-3" style="text-align:center;">
-          <div>
-            <div style="font-size:0.8rem; color:var(--muted);">المبلغ الإجمالي</div>
-            <div class="big-amount">${inv.finance.total}</div>
-          </div>
-          <div>
-            <div style="font-size:0.8rem; color:var(--muted);">المبلغ المدفوع</div>
-            <div class="big-amount">${inv.finance.paid}</div>
-          </div>
-          <div>
-            <div style="font-size:0.8rem; color:var(--muted);">المتبقي عليه</div>
-            <div class="${remClass}">${remText}</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="form-group" style="margin-top:12px;">
-        <label>تخصيص الخياط بعد القص (مقترحات القماش: ${suggested.length ? escapeHtml(suggested.join('، ')) : 'لا توجد اقتراحات محددة'})</label>
-        <div class="pill-group" style="margin-top:6px;">
-          ${suggested.map(t => `<button type="button" class="pill-btn ${inv.assignedTailor === t ? 'active' : ''}" onclick="assignTailorToOrder('${inv.id}', '${escapeJs(t)}')">مقترح: ${escapeHtml(t)}</button>`).join('')}
-          ${allTailors.filter(t => !suggested.includes(t)).map(t => `<button type="button" class="pill-btn ${inv.assignedTailor === t ? 'active' : ''}" onclick="assignTailorToOrder('${inv.id}', '${escapeJs(t)}')">${escapeHtml(t)}</button>`).join('')}
-        </div>
-      </div>
-
-      <div class="action-bar">
-        ${inv.finance.remaining > 0 ? `<button class="btn btn-success" onclick="settleAndDeliverOrder('${inv.id}')">تحصيل المتبقي وتأكيد التسليم</button>` : `<button class="btn btn-success" onclick="confirmDeliveryOnly('${inv.id}')">تأكيد تسليم الثوب للزبون</button>`}
-        <button class="btn btn-outline" onclick="printInvoiceSheet('${inv.id}')">طباعة الفاتورة وباركود القرطاس</button>
-      </div>
-    </div>
-  `;
-}
-
-function assignTailorToOrder(invId, tailorName) {
-  const inv = state.invoices.find(x => x.id === invId);
-  if (!inv) return;
-  inv.assignedTailor = tailorName;
-  saveState();
-  renderAll();
-  openBarcodeCard(invId);
-}
-
-function settleAndDeliverOrder(invId) {
-  const inv = state.invoices.find(x => x.id === invId);
-  if (!inv) return;
-  inv.finance.paid = inv.finance.total;
-  inv.finance.remaining = 0;
-  inv.delivered = true;
-  saveState();
-  renderAll();
-  openBarcodeCard(invId);
-}
-
-function confirmDeliveryOnly(invId) {
-  const inv = state.invoices.find(x => x.id === invId);
-  if (!inv) return;
-  inv.delivered = true;
-  saveState();
-  renderAll();
-  openBarcodeCard(invId);
-}
-
-function addSupervisor() {
-  const name = document.getElementById('supNameInput').value.trim();
-  const role = document.getElementById('supRoleSelect').value;
-  if (!name) return;
-  state.supervisors.push({ id: 's_' + Date.now(), name, role });
-  document.getElementById('supNameInput').value = '';
-  saveState();
-  renderSupervisors();
-}
-
-function deleteSupervisor(id) {
-  state.supervisors = state.supervisors.filter(s => s.id !== id);
-  saveState();
-  renderSupervisors();
-}
-
-function renderSupervisors() {
-  const tbody = document.getElementById('supervisorsTableBody');
-  tbody.innerHTML = state.supervisors.map(s => `
-    <tr>
-      <td><strong>${escapeHtml(s.name)}</strong></td>
-      <td>${escapeHtml(ROLE_LABELS[s.role] || s.role)}</td>
-      <td><button class="btn btn-danger" style="padding:4px 8px; font-size:0.75rem;" onclick="deleteSupervisor('${s.id}')">حذف</button></td>
-    </tr>
-  `).join('');
-}
-
-function renderAll() {
-  applyTheme();
-  document.getElementById('headerShopName').textContent = state.shopName;
-  document.getElementById('activeUserRole').value = state.currentRole;
-  document.getElementById('headerRoleBadge').textContent = ROLE_LABELS[state.currentRole] || state.currentRole;
-  document.getElementById('nextInvoiceNum').textContent = state.nextInvoiceSeq;
-  renderFormattedDates();
-  applyRolePermissions();
-  populateFabricDropdowns();
-  renderUnprintedInvoices();
-  renderPrintedInvoices();
-  renderCustomers();
-  renderFabrics();
-  renderSupervisors();
-  renderSettingsTab();
-  calculateYardageAndStock();
-}
-
-function escapeHtml(str) {
-  return String(str || '').replace(/[&<>"']/g, m => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[m]));
-}
-
-function escapeJs(str) {
-  return String(str || '').replace(/\/g, '\\').replace(/'/g, "\'");
-}
-
-setInterval(() => {
-  const el = document.getElementById('liveClock');
-  if (el) el.textContent = new Date().toLocaleTimeString('ar-YE');
-}, 1000);
-
-renderAll();
+render();
 </script>
 </body>
 </html>
