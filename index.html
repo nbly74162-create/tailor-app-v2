@@ -434,12 +434,12 @@ const DEFAULT_FABRICS = [
 
 const $ = s => document.querySelector(s);
 const app$ = $("#app");
-const esc = t => String(t ?? "").replace(/[&<>" ]/g, c => ({
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({
   "&": "&amp;",
   "<": "&lt;",
   ">": "&gt;",
-   " : "&quot;",
-  " ": "&#39;"
+  '"': "&quot;",
+  "'": "&#39;"
 }[c]));
 
 let S = {
@@ -505,7 +505,6 @@ mark(); setInterval(mark, 6e4); addEventListener("online", () => { mark(); go();
 onAuthStateChanged(auth, async u => {
   unsub.forEach(f => { try { f(); } catch (_) {} });
   unsub = [];
-  unsub.inv = false;
   S = { ...S, user: u, shopId: null, shop: null, me: null, pendingShopSetup: false, invoices: [], members: [], logs: [], sysShops: null, scanned: null, tab: "sheet", msg: "" };
   if (!u) return go();
   try {
@@ -526,12 +525,7 @@ async function openShop(id) {
   S.shopId = id;
   const sh = await getDoc(doc(db, "shops", id));
   S.shop = sh.exists() ? sh.data() : null;
-  if (Array.isArray(S.shop?.fabrics) && S.shop.fabrics.length) S.fabrics = [...S.shop.fabrics];
-  unsub.push(onSnapshot(doc(db, "shops", id), d => {
-    S.shop = d.data() || S.shop;
-    if (Array.isArray(S.shop?.fabrics) && S.shop.fabrics.length) S.fabrics = [...S.shop.fabrics];
-    go();
-  }, fail));
+  unsub.push(onSnapshot(doc(db, "shops", id), d => { S.shop = d.data() || S.shop; go(); }, fail));
   unsub.push(onSnapshot(doc(db, "shops", id, "members", S.user.uid), d => {
     S.me = d.data() || null;
     if (S.me?.approved && !S.me.deviceId && !["owner", "supervisor"].includes(S.me.role)) updateDoc(d.ref, { deviceId: DEV }).catch(fail);
@@ -1026,7 +1020,7 @@ function bindExcelSheet() {
       if ((k === "total" || k === "paid") && S.form.total !== "") {
         const rem = (parseFloat(S.form.total) || 0) - (parseFloat(S.form.paid) || 0);
         S.form.remaining = String(rem);
-        const e = $( [data-f="remaining"] ); if (e) e.value = rem;
+        const e = $('[data-f="remaining"]'); if (e) e.value = rem;
       }
       if (k === "fabricName") {
         const t = S.shop?.fabricRules?.[inp.value.trim()];
@@ -1087,7 +1081,6 @@ function bindExcelSheet() {
       if (S.form.fabricName.trim() && S.form.catalogNum.trim()) {
         if (!S.fabrics.some(x => x.name === S.form.fabricName.trim())) {
           S.fabrics.push({ name: S.form.fabricName.trim(), cat: S.form.catalogNum.trim() });
-          updateDoc(doc(db, "shops", S.shopId), { fabrics: S.fabrics }).catch(() => {});
         }
       }
       const nextNum = S.form.invNum + 1;
@@ -1252,11 +1245,7 @@ function viewRep() {
 }
 function viewRules() {
   const T = tailors(), R = S.shop?.fabricRules || {};
-  return `<div class="auth-card"><h3>إضافة قماش جديد للكتلوج</h3>
-    <label>اسم القماش</label><input id="new_fab_name" placeholder="مثال: سميراميس ياباني">
-    <label>رقم الكتلوج</label><input id="new_fab_cat" dir="ltr" placeholder="مثال: CAT-107">
-    <button class="btn-gold" id="add_fab_btn">حفظ القماش</button></div>
-    <div class="auth-card"><h3>ربط الأقمشة بالخياطين</h3>${T.length ? S.fabrics.map(f => `<label>${esc(f.name)} (${esc(f.cat)})</label><select data-rule="${esc(f.name)}"><option value="">بدون</option>${T.map(m => `<option value="${m.id}" ${R[f.name] === m.id ? "selected" : ""}>${esc(m.name || m.email)}</option>`).join("")}</select>`).join("") : "<p>أضف خياطين معتمدين أولاً من تبويب الطاقم.</p>"}</div>`;
+  return `<div class="auth-card"><h3>ربط الأقمشة بالخياطين</h3>${T.length ? S.fabrics.map(f => `<label>${esc(f.name)} (${esc(f.cat)})</label><select data-rule="${esc(f.name)}"><option value="">بدون</option>${T.map(m => `<option value="${m.id}" ${R[f.name] === m.id ? "selected" : ""}>${esc(m.name || m.email)}</option>`).join("")}</select>`).join("") : "<p>أضف خياطين معتمدين أولاً من تبويب الطاقم.</p>"}</div>`;
 }
 function renderMembers() {
   const own = S.me.role === "owner";
@@ -1270,7 +1259,7 @@ function renderMembers() {
     ${S.members.map(m => `
       <div class="inv-card">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <div><b>${esc(m.name || m.email || m.id.slice(0, 6))}</b><br><span class="badge-stage">${ROLES[m.role] || m.role}</span>${m.disabled ? ` <b style="color:var(--err)">معطّل</b>` : ""}</div>
+          <div><b>${esc(m.name || m.email || m.id.slice(0, 6))}</b><br><span class="badge-stage">${ROLES[m.role] || m.role}</span>${m.disabled ? ' <b style="color:var(--err)">معطّل</b>' : ""}</div>
           ${m.approved ? `<span style="font-size:12px;color:#2f855a;font-weight:800">مفعّل ✓</span>`
             : (own ? `<button class="btn-gold" style="width:auto;padding:6px 12px;margin:0" data-ok="${m.id}">اعتماد وتفعيل</button>` : `<span style="font-size:11.5px;color:var(--sub-lbl)">بانتظار المدير الرئيسي</span>`)}
         </div>
@@ -1319,16 +1308,7 @@ const BINDS = {
   scan() { $("#scan_go").onclick = () => $("#scan_in").value && scanHandle($("#scan_in").value); $("#scan_in").onkeydown = e => e.key === "Enter" && $("#scan_go").click(); $("#scan_cam").onclick = openCam; bindInvoices(); },
   rep() { $("#bk").onclick = () => printDoc(backupHtml()); },
   rules() {
-    const addBtn = $("#add_fab_btn");
-    if (addBtn) addBtn.onclick = () => {
-      const name = ($("#new_fab_name")?.value || "").trim();
-      const cat = ($("#new_fab_cat")?.value || "").trim();
-      if (!name || !cat) { S.msg = "اكتب اسم القماش ورقم الكتلوج"; return go(); }
-      const next = [...S.fabrics.filter(x => x.name !== name), { name, cat }];
-      S.fabrics = next;
-      updateDoc(doc(db, "shops", S.shopId), { fabrics: next }).then(() => { S.msg = ""; go(); }).catch(fail);
-    };
-    document.querySelectorAll("ج[data-rule]").forEach(sel => sel.onchange = () => {
+    document.querySelectorAll("[data-rule]").forEach(sel => sel.onchange = () => {
       const R = { ...(S.shop.fabricRules || {}) }; if (sel.value) R[sel.dataset.rule] = sel.value; else delete R[sel.dataset.rule];
       S.shop.fabricRules = R; updateDoc(doc(db, "shops", S.shopId), { fabricRules: R }).catch(fail);
     });
