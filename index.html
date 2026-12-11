@@ -794,7 +794,7 @@ function renderExcelSheet() {
         <td colspan="3"><input class="cell-inp" data-f="customerName" value="${esc(f.customerName)}" placeholder="اكتب اسم العميل"></td>
         <td colspan="3"><input class="cell-inp" data-f="phone" type="tel" inputmode="numeric" dir="ltr" value="${esc(f.phone)}" placeholder="77xxxxxxx"></td>
         <td colspan="3"><input class="cell-inp" id="inp_fabric" list="fabrics_dl" data-f="fabricName" value="${esc(f.fabricName)}" placeholder="اختر أو اكتب">
-          <datalist id="fabrics_dl">${S.fabrics.map(x => `<option value="${esc(x.name)}">`).join("")}</datalist>${rollCtl(f)}
+          <datalist id="fabrics_dl">${S.fabrics.map(x => `<option value="${esc(x.name)}">`).join("")}</datalist>
         </td>
         <td colspan="3"><input class="cell-inp" id="inp_cat" data-f="catalogNum" inputmode="numeric" dir="ltr" value="${esc(f.catalogNum)}" placeholder="الكتالوج"></td>
       </tr>
@@ -808,7 +808,7 @@ function renderExcelSheet() {
         <td colspan="3"><input class="cell-inp" data-f="paid" type="number" inputmode="decimal" value="${esc(f.paid)}" placeholder="0"></td>
         <td colspan="3"><input class="cell-inp" data-f="remaining" type="number" inputmode="decimal" value="${esc(f.remaining)}" placeholder="0"></td>
         <td colspan="3"><input class="cell-inp" data-f="total" type="number" inputmode="decimal" value="${esc(f.total)}" placeholder="0"></td>
-        <td colspan="3"><input class="cell-inp" data-f="deliveryDate" type="date" dir="ltr" value="${esc(f.deliveryDate)}">${hjCtl(f)}</td>
+        <td colspan="3"><input class="cell-inp" data-f="deliveryDate" type="date" dir="ltr" value="${esc(f.deliveryDate)}"></td>
       </tr>
       <tr>
         <td colspan="6" class="grey-cell">اسم الأسرة (اختياري)</td>
@@ -1093,10 +1093,9 @@ async function saveInvoice(shouldPrint) {
       ...S.form, familyName: fam, famCode: fam ? "F" + hash(fam) : "",
       custCode: "C" + S.form.phone.replace(/\D/g, ""),
       pieces: Array.from({ length: n }, (_, i) => ({ code: "P" + S.form.invNum + "-" + (i + 1), stage: "قص" })),
-      stage: "قص", hj: S.form.hj || null, printed: false, createdBy: S.user.uid, createdByName: myName(), createdAt: serverTimestamp()
+      stage: "قص", printed: false, createdBy: S.user.uid, createdByName: myName(), createdAt: serverTimestamp()
     };
     const ref = await addDoc(collection(db, "shops", S.shopId, "invoices"), payload);
-    if (S.form.rollCode && parseFloat(S.form.usedIn) > 0) { const rs = (S.shop.rolls || []).map(r => r.id === S.form.rollCode ? { ...r, left: Math.max(0, r.left - parseFloat(S.form.usedIn)) } : r); S.shop.rolls = rs; updateDoc(doc(db, "shops", S.shopId), { rolls: rs }).catch(fail); }
     const saved = { ...payload, id: ref.id, createdAt: new Date() };
     if (S.form.fabricName.trim() && S.form.catalogNum.trim() && !S.fabrics.some(x => x.name === S.form.fabricName.trim())) S.fabrics.push({ name: S.form.fabricName.trim(), cat: S.form.catalogNum.trim() });
     S.form = freshForm(); S.form.invNum = nextNum; S.msg = ""; S.tab = "list"; S.customerView = "unprinted"; go();
@@ -1210,7 +1209,7 @@ function invCard(inv) {
   const r = S.me.role, hl = S.scanned?.code, pb = (k, t) => `<button class="btn-sm dk" data-pr="${k}|${inv.id}">${t}</button>`;
   return `<div class="inv-card">
     <div class="inv-card-top"><b>#${esc(inv.invNum || "-")} — ${esc(inv.customerName)}</b><span class="badge-stage">${esc(inv.stage)}</span></div>
-    <div style="font-size:11.5px;color:var(--sub-lbl);margin-top:4px">${esc(inv.fabricName || "")} ${inv.catalogNum ? "• كتلوج: " + esc(inv.catalogNum) : ""} • ${esc(inv.tailorType || "")} • تسليم: ${esc(inv.deliveryDate || "-")}${hTag(inv.deliveryDate)} ${inv.rollCode ? "• لفّة: " + esc(((S.shop?.rolls || []).find(r => r.id === inv.rollCode) || {}).code || "") : ""} ${inv.familyName ? "• أسرة: " + esc(inv.familyName) : ""} ${inv.tailorUid ? "• الخياط: " + esc(mName(inv.tailorUid)) : ""}</div>
+    <div style="font-size:11.5px;color:var(--sub-lbl);margin-top:4px">${esc(inv.fabricName || "")} ${inv.catalogNum ? "• كتلوج: " + esc(inv.catalogNum) : ""} • ${esc(inv.tailorType || "")} • تسليم: ${esc(inv.deliveryDate || "-")} ${inv.familyName ? "• أسرة: " + esc(inv.familyName) : ""} ${inv.tailorUid ? "• الخياط: " + esc(mName(inv.tailorUid)) : ""}</div>
     ${canMoney() ? `<div style="font-size:11.5px;margin-top:4px">الإجمالي: <b>${esc(inv.total || 0)}</b> | المدفوع: <b>${esc(inv.paid || 0)}</b> | المتبقي: <b style="color:var(--err)">${esc(inv.remaining || 0)}</b> | <span dir="ltr">${esc(inv.phone || "")}</span></div>` : ""}
     ${pcs(inv).map(p => { const nx = STAGES[STAGES.indexOf(p.stage) + 1]; const ok = nx && (WORKER_STAGE[r] === p.stage || ["owner", "supervisor"].includes(r) || (r === "direct" && p.stage === "جاهز"));
       return `<div class="pc-row ${p.code === hl ? "hl" : ""}"><b dir="ltr">${esc(p.code)}</b><span class="badge-stage">${esc(p.stage)}</span>${ok ? `<button class="btn-sm dk no-print" data-adv="${inv.id}|${esc(p.code)}">إنهاء ← ${nx}</button>` : ""}</div>`; }).join("")}
@@ -1262,7 +1261,7 @@ function viewList() {
   return `<div class="auth-card no-print"><input id="q" placeholder="بحث: اسم العميل / هاتف / رقم فاتورة / باركود" value="${esc(S.q || "")}"></div>
     <div class="customer-subtabs no-print"><button data-cview="unprinted" class="${S.customerView !== "printed" ? "active" : ""}">لم تتم طباعتهم (${customerGroups().filter(g=>!g.allPrinted).length})</button><button data-cview="printed" class="${S.customerView === "printed" ? "active" : ""}">تمت طباعتهم (${customerGroups().filter(g=>g.allPrinted).length})</button></div>`
     + stgChips() + (groups.map(g => `<div class="inv-card"><div class="inv-card-top"><b style="font-size:20px;font-weight:900;line-height:1.5">${esc(g.name)}</b><span class="badge-stage">${g.items.length} فاتورة</span></div><div style="font-size:11px;margin:4px 0" dir="ltr">${esc(g.phone)}</div>
-      ${its(g).slice().sort((a,b)=>(Number(a.invNum)||0)-(Number(b.invNum)||0)).map(i=>`<details style="border-top:1px solid var(--bdr);padding:5px 0"><summary><b>#${esc(i.invNum)}</b> ${esc(i.fabricName||"")} • ${i.printed||i.printedAt?"تمت الطباعة":"لم تطبع"} • تسليم: ${esc(i.deliveryDate||"-")}${hTag(i.deliveryDate)}${strip(i)}</summary>${invCard(i)}</details>`).join("")}
+      ${its(g).slice().sort((a,b)=>(Number(a.invNum)||0)-(Number(b.invNum)||0)).map(i=>`<details style="border-top:1px solid var(--bdr);padding:5px 0"><summary><b>#${esc(i.invNum)}</b> ${esc(i.fabricName||"")} • ${i.printed||i.printedAt?"تمت الطباعة":"لم تطبع"} • تسليم: ${esc(i.deliveryDate||"-")}${strip(i)}</summary>${invCard(i)}</details>`).join("")}
       <button class="btn-gold no-print" data-print-customer="${esc(g.items.map(i=>i.id).join(","))}">🖨️ طباعة جميع المقاسات والطلبات</button></div>`).join("") || `<div class="auth-card"><p>لا توجد أسماء في هذا التبويب.</p></div>`);
 }
 function viewScan() {
@@ -1300,7 +1299,7 @@ function viewRep() {
 }
 function viewRules() {
   const T = tailors(), R = S.shop?.fabricRules || {};
-  return `<div class="auth-card"><h3>ربط الأقمشة بالخياطين</h3>${T.length ? S.fabrics.map(f => `<label>${esc(f.name)} (${esc(f.cat)})</label><select data-rule="${esc(f.name)}"><option value="">بدون</option>${T.map(m => `<option value="${m.id}" ${R[f.name] === m.id ? "selected" : ""}>${esc(m.name || m.email)}</option>`).join("")}</select>`).join("") : "<p>أضف خياطين معتمدين أولاً من تبويب الطاقم.</p>"}</div>`;
+  return `<div class="auth-card"><h3>الأقمشة (الاسم والكتلوج) وربطها بالخياطين</h3>${T.length ? S.fabrics.map(f => `<label>${esc(f.name)} (${esc(f.cat)})</label><select data-rule="${esc(f.name)}"><option value="">بدون</option>${T.map(m => `<option value="${m.id}" ${R[f.name] === m.id ? "selected" : ""}>${esc(m.name || m.email)}</option>`).join("")}</select>`).join("") : "<p>أضف خياطين معتمدين أولاً من تبويب الطاقم.</p>"}</div>`;
 }
 function renderMembers() {
   const own = S.me.role === "owner";
@@ -1358,45 +1357,18 @@ function bindSys() {
 }
 
 
-const MON = ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
-const HF = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" });
-const hOff = () => Number(S.shop?.hijriOffset || 0);
-const hP = ms => { const o = {}; HF.formatToParts(ms).forEach(p => o[p.type] = +p.value.replace(/\D/g, "")); return o; };
-const hFmt = iso => { if (!iso) return ""; try { const p = hP(new Date(iso + "T12:00:00Z").getTime() + hOff() * 864e5); return p.day + " " + MON[p.month - 1] + " " + p.year + "هـ"; } catch (e) { return ""; } };
-const hTag = iso => iso ? " (" + hFmt(iso) + ")" : "";
-const h2g = (y, m, d) => { const b = Date.UTC(622, 6, 19) / 864e5 + (y - 1) * 354.367 + (m - 1) * 29.53 + (d - 1); for (let k = -40; k <= 40; k++) { const ms = Math.round(b + k) * 864e5, p = hP(ms + hOff() * 864e5); if (p.year === y && p.month === m && p.day === d) return new Date(ms).toISOString().slice(0, 10); } return ""; };
-const hjCtl = f => { const n = hP(Date.now() + hOff() * 864e5); return `<div style="font-size:11px;margin-top:2px">${hFmt(f.deliveryDate)}</div><div class="no-print" style="display:flex;gap:3px;flex-wrap:wrap;align-items:center;margin-top:3px;font-size:11px"><button class="btn-sm dk" id="hm1">-1</button><button class="btn-sm dk" id="hp1">+1</button><input id="hd" type="number" min="1" max="30" placeholder="يوم" style="width:46px"><select id="hm">${MON.map((x, i) => `<option value="${i + 1}" ${i + 1 == n.month ? "selected" : ""}>${x}</option>`).join("")}</select><input id="hy" type="number" value="${n.year}" style="width:60px"><button class="btn-sm dk" id="h2g">هجري ←</button></div>`; };
-function bindHj() {
-  const e = $("#hm1"); if (!e) return;
-  const sh = n => { const d = S.form.deliveryDate; if (!d) return; const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); S.form.deliveryDate = x.toISOString().slice(0, 10); S.form.hj = null; go(); };
-  e.onclick = () => sh(-1); $("#hp1").onclick = () => sh(1);
-  $("#h2g").onclick = () => { const y = +$("#hy").value, m = +$("#hm").value, d = +$("#hd").value, g = h2g(y, m, d); if (!g) { S.msg = "تاريخ هجري غير صحيح"; return go(); } S.form.deliveryDate = g; S.form.hj = { y, m, d }; S.msg = ""; go(); };
-  $('[data-f="deliveryDate"]').addEventListener("change", () => { S.form.hj = null; go(); });
-}
-const rollCtl = f => { const R = (S.shop?.rolls || []).filter(r => !r.done); return R.length ? `<div class="no-print"><select data-f="rollCode"><option value="">— اللفّة —</option>${R.map(r => `<option value="${r.id}" ${f.rollCode === r.id ? "selected" : ""}>${esc(r.fabric)} ${esc(r.code)} ${esc(r.color || "")} (${r.left} إنش)</option>`).join("")}</select><input class="cell-inp" data-f="usedIn" type="number" placeholder="إنش مستهلك للفاتورة" value="${esc(f.usedIn || "")}"></div>` : ""; };
 const its = g => S.stg ? g.items.filter(i => pcs(i).some(p => p.stage === S.stg)) : g.items;
 const stgChips = () => `<div class="customer-subtabs no-print">${["", "قص", "خياطة", "تزرير", "كوي", "جاهز"].map(s => `<button data-stg="${s}" class="${(S.stg || "") === s ? "active" : ""}">${s || "الكل"}</button>`).join("")}</div>`;
 const strip = i => { const P = pcs(i), n = P.length; return `<div class="trk">${["قص", "خياطة", "تزرير", "كوي", "جاهز"].map(s => { const k = STAGES.indexOf(s), done = P.filter(p => STAGES.indexOf(p.stage) > k).length, cur = P.filter(p => p.stage === s).length, ok = done === n, c = ok ? "#16a34a" : cur ? "#d4a017" : "#cbd5e1"; return `<span style="background:${c};color:${c === "#cbd5e1" ? "#334155" : "#fff"}">${s === "تزرير" ? "تزرير وكبس" : s} ${done}/${n}</span>`; }).join("")}</div>`; };
 function viewSet() {
-  const R = S.shop?.rolls || [], o = hOff(), A = (h, t) => `<a href="${h}" style="display:inline-block;margin:4px;padding:8px 12px;border-radius:8px;background:#1e293b;color:#fff;text-decoration:none">${t}</a>`;
-  const rl = R.map(r => `<div class="pc-row" style="${r.done ? "opacity:.5" : ""}"><span><b>${esc(r.fabric)}</b> • ${esc(r.code)} ${esc(r.color || "")}</span><span>متبقي <input data-rleft="${r.id}" type="number" value="${r.left}" style="width:64px"> إنش</span><button class="btn-sm dk" data-rdone="${r.id}">${r.done ? "إعادة" : "منتهية"}</button><button class="btn-sm dk" data-rdel="${r.id}">🗑</button></div>`).join("") || "<p>لا توجد لفّات بعد.</p>";
-  return `<div class="auth-card"><h3>1) الأقمشة واللفّات</h3><select id="rl_f">${S.fabrics.map(f => `<option>${esc(f.name)}</option>`).join("")}</select><input id="rl_c" placeholder="رمز اللفّة"><input id="rl_col" placeholder="اللون"><input id="rl_len" type="number" placeholder="الطول بالإنش"><button class="btn-gold" id="rl_add">إضافة لفّة</button>${rl}</div>${viewRules()}
-  <div class="auth-card"><h3>2) مواعيد الاستلام</h3><label>تعديل التقويم الهجري (بالأيام)</label><select id="hoff">${[-3, -2, -1, 0, 1, 2, 3].map(v => `<option value="${v}" ${v == o ? "selected" : ""}>${v > 0 ? "+" + v : v}</option>`).join("")}</select><p style="font-size:11.5px">اليوم هجرياً: ${hFmt(ymd())}</p></div>
-  ${can("mem") ? `<div class="auth-card"><h3>3) إدارة المشرفين</h3></div>` + renderMembers() : ""}
-  <div class="auth-card"><h3>4) التواصل مع المطور</h3><b>وسيم الكرشمي</b><div dir="ltr">776080299</div><div dir="ltr">handsomealkrschmi@gmail.com</div>${A("tel:776080299", "📞 اتصال")}${A("https://wa.me/967776080299", "💬 واتساب")}${A("mailto:handsomealkrschmi@gmail.com", "✉️ بريد")}</div>`;
+  const A = (h, t) => `<a href="${h}" style="display:inline-block;margin:4px;padding:8px 12px;border-radius:8px;background:#1e293b;color:#fff;text-decoration:none">${t}</a>`;
+  return `${viewRules()}${can("mem") ? `<div class="auth-card"><h3>إدارة المشرفين</h3></div>` + renderMembers() : ""}
+  <div class="auth-card"><h3>التواصل مع المطور</h3><b>وسيم الكرشمي</b><div dir="ltr">776080299</div><div dir="ltr">handsomealkrschmi@gmail.com</div>${A("tel:776080299", "📞 اتصال")}${A("https://wa.me/967776080299", "💬 واتساب")}${A("mailto:handsomealkrschmi@gmail.com", "✉️ بريد")}</div>`;
 }
-function bindSet() {
-  const up = d => { Object.assign(S.shop, d); return updateDoc(doc(db, "shops", S.shopId), d).catch(fail); }, rs = () => [...(S.shop.rolls || [])];
-  $("#rl_add").onclick = () => { const c = $("#rl_c").value.trim(), l = parseFloat($("#rl_len").value); if (!c || !l) { S.msg = "اكتب رمز اللفّة وطولها بالإنش"; return go(); } up({ rolls: [...rs(), { id: Date.now().toString(36), fabric: $("#rl_f").value, code: c, color: $("#rl_col").value.trim(), len: l, left: l, done: false }] }); };
-  document.querySelectorAll("[data-rleft]").forEach(e => e.onchange = () => up({ rolls: rs().map(r => r.id === e.dataset.rleft ? { ...r, left: parseFloat(e.value) || 0 } : r) }));
-  document.querySelectorAll("[data-rdone]").forEach(e => e.onclick = () => up({ rolls: rs().map(r => r.id === e.dataset.rdone ? { ...r, done: !r.done } : r) }));
-  document.querySelectorAll("[data-rdel]").forEach(e => e.onclick = () => confirm("حذف اللفّة؟") && up({ rolls: rs().filter(r => r.id !== e.dataset.rdel) }));
-  BINDS.rules(); if (can("mem")) bindMembers();
-  $("#hoff").onchange = async e => { const nv = +e.target.value, aff = S.invoices.filter(i => i.hj && i.stage !== "مسلّم"); S.shop.hijriOffset = nv; const mv = aff.length && confirm("تحريك " + aff.length + " فاتورة مفتوحة مكتوبة بالهجري؟"); await up({ hijriOffset: nv }); if (mv) for (const i of aff) { const g = h2g(i.hj.y, i.hj.m, i.hj.d); if (g) await updateDoc(doc(db, "shops", S.shopId, "invoices", i.id), { deliveryDate: g }).catch(fail); } };
-}
+function bindSet() { BINDS.rules(); if (can("mem")) bindMembers(); }
 const VIEWS = { sheet: renderExcelSheet, scan: viewScan, list: viewList, dash: viewDash, fam: viewFam, rep: viewRep, rules: viewRules, members: renderMembers, set: viewSet, sys: viewSys };
 const BINDS = {
-  sheet() { bindExcelSheet(); bindHj(); }, set: bindSet, list: bindInvoices, dash() {}, fam() {}, members: bindMembers, sys: bindSys,
+  sheet: bindExcelSheet, set: bindSet, list: bindInvoices, dash() {}, fam() {}, members: bindMembers, sys: bindSys,
   scan() { $("#scan_go").onclick = () => $("#scan_in").value && scanHandle($("#scan_in").value); $("#scan_in").onkeydown = e => e.key === "Enter" && $("#scan_go").click(); $("#scan_cam").onclick = openCam; bindInvoices(); },
   rep() { $("#bk").onclick = () => printDoc(backupHtml()); },
   rules() {
