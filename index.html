@@ -1300,6 +1300,67 @@ const detailsHtml = inv => `<table class="tbl" style="margin-top:6px">` + Object
 const head = inv => `<h2 style="text-align:center">${esc(S.shop?.name || "")}</h2><div>فاتورة رقم: <b>${esc(inv.invNum)}</b> — العميل: <b>${esc(inv.customerName)}</b>${canMoney() ? ` — هاتف: <span dir="ltr">${esc(inv.phone)}</span>` : ""}</div>`;
 const finHtml = inv => `<div class="pg">${head(inv)}<table class="tbl" style="margin-top:8px">${[["القماش", inv.fabricName], ["الكتلوج", inv.catalogNum], ["نوع التفصيل", inv.tailorType], ["الكمية", inv.qty || pcs(inv).length], ["تاريخ التسليم", inv.deliveryDate], ["المبلغ الإجمالي", inv.total], ["المدفوع", inv.paid], ["المتبقي", inv.remaining]].map(([a, b]) => `<tr><td class="grey-cell">${a}</td><td>${esc(b || "")}</td></tr>`).join("")}</table></div>`;
 const prodHtml = inv => pcs(inv).map(p => `<div class="pg">${head(inv)}<div style="margin:6px 0">القطعة: <b dir="ltr">${esc(p.code)}</b>${barcode(p.code)}الخياط: ${esc(mName(inv.tailorUid))} — التسليم: ${esc(inv.deliveryDate || "")}</div>${detailsHtml(inv)}</div>`).join("");
+
+function getCreatedMs(inv) {
+  if (!inv || !inv.createdAt) return 0;
+  if (typeof inv.createdAt.toMillis === "function") return inv.createdAt.toMillis();
+  if (typeof inv.createdAt.seconds === "number") return inv.createdAt.seconds * 1000;
+  const d = new Date(inv.createdAt).getTime();
+  return Number.isNaN(d) ? 0 : d;
+}
+
+function stickerBarcodesHtml(inv) {
+  const codes = [
+    ...pcs(inv).map(p => [p.code, "قطعة: " + p.code]),
+    inv.custCode ? [inv.custCode, "عميل: " + (inv.customerName || "")] : null,
+    inv.famCode ? [inv.famCode, "أسرة: " + (inv.familyName || "")] : null
+  ].filter(Boolean);
+  return `<div style="margin-top:8px;padding-top:6px;border-top:1px dashed #334155;display:flex;flex-wrap:wrap;gap:6px;justify-content:center">
+    ${codes.map(([c, lbl]) => `
+      <div style="border:1px solid #475569;border-radius:4px;padding:4px 8px;text-align:center;background:#fff;break-inside:avoid;page-break-inside:avoid">
+        ${barcode(c)}
+        <div dir="ltr" style="font-size:10px;font-weight:800">${esc(c)}</div>
+        <div style="font-size:9px">${esc(lbl)}</div>
+      </div>
+    `).join("")}
+  </div>`;
+}
+
+function rollOrderHtml(inv) {
+  return pcs(inv).map(p => `
+    <div style="padding:8px;border-bottom:2px solid #0f172a;break-inside:avoid;page-break-inside:avoid">
+      ${head(inv)}
+      <div style="margin:6px 0">القطعة: <b dir="ltr">${esc(p.code)}</b> — الخياط: ${esc(mName(inv.tailorUid))} — التسليم: ${esc(inv.deliveryDate || "")}</div>
+      ${detailsHtml(inv)}
+      ${stickerBarcodesHtml(inv)}
+    </div>
+  `).join("");
+}
+
+function printBatchRange(fromNum, toNum) {
+  const lo = Math.min(fromNum, toNum);
+  const hi = Math.max(fromNum, toNum);
+  const matching = S.invoices
+    .filter(inv => {
+      const n = Number(inv.invNum) || 0;
+      return n >= lo && n <= hi;
+    })
+    .slice()
+    .sort((a, b) => getCreatedMs(a) - getCreatedMs(b));
+
+  if (!matching.length) {
+    S.msg = `لا توجد فواتير ضمن النطاق من ${lo} إلى ${hi}`;
+    return go();
+  }
+  S.msg = "";
+  const html = `<div style="direction:rtl;width:100%">${matching.map(inv => rollOrderHtml(inv)).join("")}</div>`;
+  printDoc(html, async () => {
+    await Promise.all(matching.map(inv =>
+      updateDoc(doc(db, "shops", S.shopId, "invoices", inv.id), { printed: true, printedAt: serverTimestamp() })
+    ));
+  });
+}
+
 const lblHtml = inv => [...pcs(inv).map(p => [p.code, inv.customerName]), inv.custCode && [inv.custCode, "باركود العميل: " + inv.customerName], inv.famCode && [inv.famCode, "باركود الأسرة: " + inv.familyName]].filter(Boolean)
   .map(([c, n]) => `<div style="display:inline-block;border:1px dashed #000;padding:6px;margin:4px;text-align:center">${barcode(c)}<div dir="ltr"><b>${esc(c)}</b></div><div>${esc(n)}</div></div>`).join("");
 const backupHtml = () => S.invoices.map(i => finHtml(i) + prodHtml(i)).join("");
@@ -1411,6 +1472,12 @@ function bindInvoices() {
     });
   });
   const q = $("#q"); if (q) q.onchange = () => { S.q = q.value; go(); };
+  const bPrint = $("#btn_batch_print");
+  if (bPrint) bPrint.onclick = () => {
+    const fVal = parseInt($("#batch_from")?.value, 10) || 1;
+    const tVal = parseInt($("#batch_to")?.value, 10) || 100;
+    printBatchRange(fVal, tVal);
+  };
 }
 
 function customerGroups() {
@@ -1437,6 +1504,14 @@ function viewList() {
   groups = S.stg ? groups.filter(g => its(g).length) : groups.filter(g => S.customerView === "printed" ? g.allPrinted : !g.allPrinted);
   groups.sort((a,b) => S.customerView === "printed" ? b.newestPrint-a.newestPrint : a.oldestUnprinted-b.oldestUnprinted);
   return `<div class="auth-card no-print"><input id="q" placeholder="بحث: اسم العميل / هاتف / رقم فاتورة / باركود" value="${esc(S.q || "")}"></div>
+    <div class="auth-card no-print" style="margin-bottom:8px">
+      <div style="font-weight:800;color:var(--gold-txt);margin-bottom:6px">🖨️ طباعة متسلسلة حسب التوقيت الزمني (سلسلة متصلة مع الباركود أسفل كل فاتورة)</div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <label style="margin:0;flex:1;min-width:95px">من فاتورة رقم <input id="batch_from" type="number" inputmode="numeric" dir="ltr" value="2" min="1" style="margin-top:2px;padding:7px"></label>
+        <label style="margin:0;flex:1;min-width:95px">إلى فاتورة رقم <input id="batch_to" type="number" inputmode="numeric" dir="ltr" value="100" min="1" style="margin-top:2px;padding:7px"></label>
+        <button type="button" class="btn-gold" id="btn_batch_print" style="width:auto;margin-top:16px;padding:9px 14px">طباعة الكل</button>
+      </div>
+    </div>
     <div class="customer-subtabs no-print"><button data-cview="unprinted" class="${S.customerView !== "printed" ? "active" : ""}">لم تتم طباعتهم (${customerGroups().filter(g=>!g.allPrinted).length})</button><button data-cview="printed" class="${S.customerView === "printed" ? "active" : ""}">تمت طباعتهم (${customerGroups().filter(g=>g.allPrinted).length})</button></div>`
     + stgChips() + (groups.map(g => `<div class="inv-card"><div class="inv-card-top"><b style="font-size:20px;font-weight:900;line-height:1.5">${esc(g.name)}</b><span class="badge-stage">${g.items.length} فاتورة</span></div><div style="font-size:11px;margin:4px 0" dir="ltr">${esc(g.phone)}</div>
       ${its(g).slice().sort((a,b)=>(Number(a.invNum)||0)-(Number(b.invNum)||0)).map(i=>`<details style="border-top:1px solid var(--bdr);padding:5px 0"><summary><b>#${esc(i.invNum)}</b> ${esc(i.fabricName||"")} • ${i.printed||i.printedAt?"تمت الطباعة":"لم تطبع"} • تسليم: ${esc(i.deliveryDate||"-")}${strip(i)}</summary>${invCard(i)}</details>`).join("")}
