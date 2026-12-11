@@ -27,6 +27,10 @@
   --ok: #15803d;
   --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
   --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.1);
+
+  /* مقاس بطاقة الطباعة/PDF — عدّله حسب مقاس الورق أو الملصق */
+  --print-w: 85mm;
+  --print-h: 132mm;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body {
@@ -128,18 +132,6 @@ main { max-width: 740px; margin: 0 auto; padding: 8px; }
 .shop-title-box { text-align: center; flex: 1; }
 .shop-title-main { font-size: 13.5px; font-weight: 800; color: var(--ink); }
 .shop-title-sub { font-size: 10.5px; font-weight: 700; color: var(--sub-lbl); }
-.print-btn {
-  background: var(--dark-grad);
-  color: #fde68a;
-  border: 1px solid var(--gold-top);
-  padding: 5px 11px;
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 800;
-  border-radius: 6px;
-  cursor: pointer;
-  white-space: nowrap;
-}
 
 .sec-hdr {
   background: var(--dark-grad);
@@ -223,9 +215,97 @@ main { max-width: 740px; margin: 0 auto; padding: 8px; }
 .pc-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 2px; border-top: 1px dashed var(--bdr); font-size: 11.5px; }
 .pc-row.hl { background: var(--gold-bg); }
 .btn-sm.dk { background: var(--dark-grad); color: #fde68a; }
+
+/* منطقة الطباعة المخصصة وحجم الصفحة */
 #pa { display: none; }
-.pg { page-break-after: always; padding: 8px; }
-@media print { body.printing #app { display: none !important; } body.printing #pa { display: block; direction: rtl; } }
+.pg {
+  width: var(--print-w);
+  min-height: var(--print-h);
+  margin: 0 auto;
+  padding: 4mm;
+  background: #fff;
+  color: #000;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  break-after: page;
+  page-break-after: always;
+}
+.pg:last-child {
+  break-after: auto;
+  page-break-after: auto;
+}
+
+/* تنسيق البطاقة المطابق للصورة المرفقة */
+.label-card {
+  width: 100%;
+  background: #fff;
+  color: #000;
+  text-align: center;
+}
+.label-shop-name {
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.25;
+  margin-bottom: 4px;
+  color: #000;
+}
+.label-meta {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.45;
+  margin-bottom: 6px;
+}
+.label-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  border: 1.2px solid #000;
+}
+.label-grid td {
+  border: 1px solid #000;
+  padding: 3px 2px;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #000;
+  word-wrap: break-word;
+}
+.label-grid .lbl-k {
+  font-size: 8.5px;
+  font-weight: 800;
+}
+.label-grid .lbl-v {
+  font-size: 10.5px;
+  font-weight: 900;
+}
+.label-barcode-wrap {
+  margin-top: 8px;
+  text-align: center;
+}
+.label-codes-line {
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+  direction: ltr;
+}
+
+@page {
+  size: var(--print-w) var(--print-h);
+  margin: 2mm;
+}
+
+@media print {
+  body.printing #app { display: none !important; }
+  body.printing #pa { display: block; direction: rtl; width: 100%; }
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  main { max-width: 100%; padding: 0; }
+  .sheet-wrap { border: 1.5px solid #000; border-radius: 0; box-shadow: none; }
+}
+
 .chk-btn {
   display: inline-flex;
   align-items: center;
@@ -290,12 +370,6 @@ main { max-width: 740px; margin: 0 auto; padding: 8px; }
   white-space: nowrap;
 }
 .zip-row:last-child { border-bottom: 0; }
-
-.pocket-notes-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-bottom: 1px solid var(--bdr);
-}
 
 .shapes-4-grid {
   display: grid;
@@ -406,12 +480,6 @@ main { max-width: 740px; margin: 0 auto; padding: 8px; }
   padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 800;
 }
 
-@media print {
-  .no-print { display: none !important; }
-  body { background: #fff; }
-  main { max-width: 100%; padding: 0; }
-  .sheet-wrap { border: 1.5px solid #000; border-radius: 0; box-shadow: none; }
-}
 .trk{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}.trk span{font-size:10.5px;padding:2px 6px;border-radius:8px}
 .fab-subtabs { display:flex; gap:6px; margin:8px 0; }
 .fab-subtabs button { flex:1; border:1px solid var(--bdr); border-radius:7px; padding:7px 4px; background:#fff; font-family:inherit; font-weight:800; font-size:11.5px; cursor:pointer; }
@@ -481,13 +549,11 @@ function calcRequiredYards(f, fabricObj) {
   const hasCuff = !!(f.cuffStuffed || f.cuffPlain || f.cuffFabric || (f.cuffShape && f.cuffShape !== "كم سادة"));
   const isWideOrShalq = chest >= 23 || String(f.measureNote || "").includes("شلق");
   const sleeveExtra = isWideOrShalq ? (hasCuff ? 0.5 : 5) : 0;
-  // Width 36: when chest >= 23 or shalq, two wide sleeves cannot fit side-by-side within 36", add extra hand allowance
   const wide36HandExtra = (width === 36 && isWideOrShalq && hand > 0) ? Math.round(hand * 0.5) : 0;
   let inches = 0;
   if (width === 36) {
     inches = ((len + 7) * 2) + hand + wide36HandExtra + sleeveExtra;
   } else {
-    // Width 58: body length + hem (7") + full sleeve length (hand) + sleeve allowance
     inches = (len + 7) + hand + sleeveExtra;
   }
   const yardsPerPiece = inches / 36;
@@ -568,8 +634,7 @@ const fail = e => {
   go();
 };
 
-
-const SYS_EMAIL = "ضع-بريد-مالك-النظام@gmail.com"; // غيّره إلى بريدك
+const SYS_EMAIL = "ضع-بريد-مالك-النظام@gmail.com";
 const FAM_MIN = 3, OFFLINE_MS = 3 * 864e5;
 const DEV = localStorage.devId || (localStorage.devId = Math.random().toString(36).slice(2) + Date.now().toString(36));
 const PERM = { inv: "الفواتير", money: "المالية", dash: "المتابعة", rep: "التقارير", rule: "القواعد", mem: "الطاقم", set: "الإعدادات" };
@@ -881,7 +946,6 @@ function renderExcelSheet() {
         <div class="shop-title-main">المحل: ${esc(shopName)}</div>
         ${S.shop?.phone ? `<div class="shop-title-sub" dir="ltr">${esc(S.shop.phone)}</div>` : ""}
       </div>
-
     </div>
 
     <div class="sec-hdr">بيانات العميل والفاتورة</div>
@@ -1194,7 +1258,12 @@ function bindExcelSheet() {
   document.querySelectorAll("[data-topshape]").forEach(el => el.onclick = () => { S.form.topPocketShape = S.form.topPocketShape === el.dataset.topshape ? "" : el.dataset.topshape; go(); });
   document.querySelectorAll("[data-sidechoice]").forEach(el => el.onclick = () => { S.form.sideChoice = S.form.sideChoice === el.dataset.sidechoice ? "" : el.dataset.sidechoice; go(); });
   document.querySelectorAll("[data-sideshape]").forEach(el => el.onclick = () => { S.form.sideShape = S.form.sideShape === el.dataset.sideshape ? "" : el.dataset.sideshape; go(); });
-  document.querySelectorAll("[data-cuffshape]").forEach(el => el.onclick = () => { S.form.cuffShape = S.form.cuffShape === el.dataset.cuffshape ? "" : el.dataset.cuffshape; go(); });
+  document.querySelectorAll("[data-cuffshape]").forEach(el => el.onclick = () => {
+    S.form.cuffShape = S.form.cuffShape === el.dataset.cuffshape ? "" : el.dataset.cuffshape;
+    if (S.form.cuffShape) S.form.halfSleeve = false;
+    go();
+  });
+
   const EXCLUSIVE_GROUPS = [
     ["pocketHidden", "pocketVisible", "pocketVisibleSnap", "pocketVisibleButtons", "pocketFrame"],
     ["zipperHidden", "zipperVisible"],
@@ -1207,7 +1276,6 @@ function bindExcelSheet() {
     const nextVal = !S.form[k];
     S.form[k] = nextVal;
 
-    // Enforce mutual exclusivity within predefined groups
     EXCLUSIVE_GROUPS.forEach(group => {
       if (group.includes(k) && nextVal) {
         group.forEach(other => {
@@ -1216,7 +1284,6 @@ function bindExcelSheet() {
       }
     });
 
-    // If halfSleeve ("نص كم") is enabled, clear cuff selections; if a cuff option is enabled, clear halfSleeve
     if (k === "halfSleeve" && nextVal) {
       S.form.cuffStuffed = false;
       S.form.cuffPlain = false;
@@ -1227,16 +1294,6 @@ function bindExcelSheet() {
     }
 
     go();
-  });
-
-  // Also ensure picking a cuff shape clears halfSleeve
-  document.querySelectorAll("[data-cuffshape]").forEach(el => {
-    const prevClick = el.onclick;
-    el.onclick = () => {
-      prevClick();
-      if (S.form.cuffShape) S.form.halfSleeve = false;
-      go();
-    };
   });
 
   $("#btn_save_invoice").onclick = () => saveInvoice(false);
@@ -1289,17 +1346,71 @@ function barcode(t) {
     for (let i = 0; i < 9; i++) { const w = p[i] === "w" ? 3 : 1; if (i % 2 === 0) o += `<rect x="${x}" y="0" width="${w}" height="40"/>`; x += w; }
     x += 1;
   }
-  return `<svg viewBox="0 0 ${x} 40" width="${Math.min(Math.round(x * 1.6), 200)}" height="40" preserveAspectRatio="none" style="display:block;margin:2px auto" fill="#000">${o}</svg>`;
+  return `<svg viewBox="0 0 ${x} 40" width="${Math.min(Math.round(x * 1.45), 220)}" height="38" preserveAspectRatio="none" style="display:block;margin:2px auto" fill="#000">${o}</svg>`;
 }
 
-const LBL = {tailorType:"نوع التفصيل",qty:"العدد",fabricName:"القماش",catalogNum:"الكتلوج",len:"الطول",shoulder:"الكتف",hand:"طول اليد",chest:"صدر",waist:"وسط",neck:"الرقبة",cuff:"الكبك",mufsal:"مفصل",doorWidth:"وسع الدور",doorHem:"كفة الدور",measureNote:"ملاحظة مقاس",zipperHidden:"سحاب مخفي",zipperVisible:"سحاب باين",pocketHidden:"جبزور مخفي",pocketVisible:"جبزور بائن",pocketVisibleSnap:"جبزور بائن كبس",pocketVisibleButtons:"جبزور بائن ازرار",pocketFrame:"جبزور برواز",pocketNotes:"ملاحظات الجيوب",jabzoorNote:"ملاحظة الجبزور",pocketNote:"ملاحظة جيب",sewingDoubleJeans:"دبل جينز",sewingMabroom:"مبروم",topPocketShape:"شكل الجيب العلوي",sideChoice:"الجيب الجانبي",sideShape:"شكل الجانبي",snapCatalogNum:"كتلوج الكبس",snapNum:"رقم الكبس",buttonsChk:"أزرار",tarkeeba1:"1 تركيبة",collarFlapNormal:"قلاب عادي",collarFlapFrench:"قلاب فرنسي",collarFlapRound:"قلاب مدور",collarPlain:"رقبة سادة",collarChinese:"رقبة صيني",collarNeck:"رقبة",handJabzoor:"جبزور يد",cuffStuffed:"كبك حشوه",cuffPlain:"كبك سادة",halfSleeve:"نص كم",cuffFabric:"كبك قماش",cuffShape:"شكل الكبك"};
+const LBL = {tailorType:"نوع التفصيل",qty:"العدد",len:"الطول",shoulder:"الكتف",hand:"طول اليد",chest:"الصدر",waist:"الوسط",neck:"الرقبة",cuff:"الكبك",mufsal:"مفصل",doorWidth:"وسع الدور",doorHem:"كفة الدور",measureNote:"ملاحظة مقاس",zipperHidden:"سحاب مخفي",zipperVisible:"سحاب باين",pocketHidden:"جبزور مخفي",pocketVisible:"جبزور بائن",pocketVisibleSnap:"جبزور بائن كبس",pocketVisibleButtons:"جبزور بائن أزرار",pocketFrame:"جبزور برواز",pocketNotes:"ملاحظات الجيوب",jabzoorNote:"ملاحظة الجبزور",pocketNote:"ملاحظة جيب",sewingDoubleJeans:"دبل جينز",sewingMabroom:"مبروم",topPocketShape:"شكل الجيب العلوي",sideChoice:"الجيوب الجانبية",sideShape:"شكل الجانبي",snapCatalogNum:"كتلوج الكبس",snapNum:"رقم الكبس",buttonsChk:"أزرار",tarkeeba1:"1 تركيبة",collarFlapNormal:"قلاب عادي",collarFlapFrench:"قلاب فرنسي",collarFlapRound:"قلاب مدور",collarPlain:"رقبة سادة",collarChinese:"رقبة صيني",collarNeck:"رقبة",handJabzoor:"جبزور يد",cuffStuffed:"كبك حشوه",cuffPlain:"كبك سادة",halfSleeve:"نص كم",cuffFabric:"كبك قماش",cuffShape:"شكل الكبك"};
 const TOP_SHAPE_AR = { muraaba:"مربع", aadi:"عادي", musaddas:"مسدس", maarabi:"جيب ماربي" };
+
 const detailsHtml = inv => `<table class="tbl" style="margin-top:6px">` + Object.entries(LBL).filter(([k]) => inv[k] !== "" && inv[k] !== false && inv[k] != null)
   .map(([k, l]) => `<tr><td class="grey-cell" style="width:40%">${l}</td><td>${inv[k] === true ? "✓" : esc(k === "topPocketShape" ? (TOP_SHAPE_AR[inv[k]] || inv[k]) : inv[k])}</td></tr>`).join("") + `</table>`;
 
 const head = inv => `<h2 style="text-align:center">${esc(S.shop?.name || "")}</h2><div>فاتورة رقم: <b>${esc(inv.invNum)}</b> — العميل: <b>${esc(inv.customerName)}</b>${canMoney() ? ` — هاتف: <span dir="ltr">${esc(inv.phone)}</span>` : ""}</div>`;
 const finHtml = inv => `<div class="pg">${head(inv)}<table class="tbl" style="margin-top:8px">${[["القماش", inv.fabricName], ["الكتلوج", inv.catalogNum], ["نوع التفصيل", inv.tailorType], ["الكمية", inv.qty || pcs(inv).length], ["تاريخ التسليم", inv.deliveryDate], ["المبلغ الإجمالي", inv.total], ["المدفوع", inv.paid], ["المتبقي", inv.remaining]].map(([a, b]) => `<tr><td class="grey-cell">${a}</td><td>${esc(b || "")}</td></tr>`).join("")}</table></div>`;
-const prodHtml = inv => pcs(inv).map(p => `<div class="pg">${head(inv)}<div style="margin:6px 0">القطعة: <b dir="ltr">${esc(p.code)}</b>${barcode(p.code)}الخياط: ${esc(mName(inv.tailorUid))} — التسليم: ${esc(inv.deliveryDate || "")}</div>${detailsHtml(inv)}</div>`).join("");
+
+/* بطاقة طباعة مطابقة لنمط الصورة المرفقة وبأبعاد قابلة للتحكم */
+function tagOrderHtml(inv) {
+  const shopName = S.shop?.name || "شمس الجزيرة";
+  const pieceList = pcs(inv);
+  const firstCode = pieceList[0]?.code || ("P" + (inv.invNum || 0) + "-1");
+  const codesText = pieceList.map(p => `*${p.code}*`).join(" ");
+  const dateText = inv.deliveryDate || "";
+  const stageLine = `${dateText ? esc(dateText) + " " : ""}${esc(inv.stage || "الخياط - التسليم")}`;
+
+  const filledEntries = Object.entries(LBL)
+    .filter(([k]) => inv[k] !== "" && inv[k] !== false && inv[k] != null)
+    .map(([k, label]) => {
+      const val = inv[k] === true ? "✓" : (k === "topPocketShape" ? (TOP_SHAPE_AR[inv[k]] || inv[k]) : inv[k]);
+      return { label, val: String(val) };
+    });
+
+  // تقسيم العناصر في صفوف رباعية مطابقة لشبكة الصورة
+  const rowsHtml = [];
+  for (let i = 0; i < filledEntries.length; i += 4) {
+    const chunk = filledEntries.slice(i, i + 4);
+    while (chunk.length < 4) chunk.push(null);
+    rowsHtml.push(`
+      <tr>
+        ${chunk.map(cell => cell
+          ? `<td><div class="lbl-k">${esc(cell.label)}:</div><div class="lbl-v">${esc(cell.val)}</div></td>`
+          : `<td></td>`
+        ).join("")}
+      </tr>
+    `);
+  }
+
+  return `
+    <div class="pg">
+      <div class="label-card">
+        <div class="label-shop-name">${esc(shopName)}</div>
+        <div class="label-meta">
+          فاتورة رقم : ${esc(inv.invNum ?? "")} - العميل : ${esc(inv.customerName || "")}
+          ${canMoney() && inv.phone ? `<br>هاتف: <span dir="ltr">${esc(inv.phone)}</span>` : ""}
+          <br>${stageLine}
+        </div>
+        <table class="label-grid">
+          ${rowsHtml.join("")}
+        </table>
+        <div class="label-barcode-wrap">
+          ${barcode(firstCode)}
+          <div class="label-codes-line">${esc(codesText)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+const prodHtml = inv => tagOrderHtml(inv);
 
 function getCreatedMs(inv) {
   if (!inv || !inv.createdAt) return 0;
@@ -1307,34 +1418,6 @@ function getCreatedMs(inv) {
   if (typeof inv.createdAt.seconds === "number") return inv.createdAt.seconds * 1000;
   const d = new Date(inv.createdAt).getTime();
   return Number.isNaN(d) ? 0 : d;
-}
-
-function stickerBarcodesHtml(inv) {
-  const codes = [
-    ...pcs(inv).map(p => [p.code, "قطعة: " + p.code]),
-    inv.custCode ? [inv.custCode, "عميل: " + (inv.customerName || "")] : null,
-    inv.famCode ? [inv.famCode, "أسرة: " + (inv.familyName || "")] : null
-  ].filter(Boolean);
-  return `<div style="margin-top:8px;padding-top:6px;border-top:1px dashed #334155;display:flex;flex-wrap:wrap;gap:6px;justify-content:center">
-    ${codes.map(([c, lbl]) => `
-      <div style="border:1px solid #475569;border-radius:4px;padding:4px 8px;text-align:center;background:#fff;break-inside:avoid;page-break-inside:avoid">
-        ${barcode(c)}
-        <div dir="ltr" style="font-size:10px;font-weight:800">${esc(c)}</div>
-        <div style="font-size:9px">${esc(lbl)}</div>
-      </div>
-    `).join("")}
-  </div>`;
-}
-
-function rollOrderHtml(inv) {
-  return pcs(inv).map(p => `
-    <div style="padding:8px;border-bottom:2px solid #0f172a;break-inside:avoid;page-break-inside:avoid">
-      ${head(inv)}
-      <div style="margin:6px 0">القطعة: <b dir="ltr">${esc(p.code)}</b> — الخياط: ${esc(mName(inv.tailorUid))} — التسليم: ${esc(inv.deliveryDate || "")}</div>
-      ${detailsHtml(inv)}
-      ${stickerBarcodesHtml(inv)}
-    </div>
-  `).join("");
 }
 
 function printBatchRange(fromNum, toNum) {
@@ -1353,7 +1436,7 @@ function printBatchRange(fromNum, toNum) {
     return go();
   }
   S.msg = "";
-  const html = `<div style="direction:rtl;width:100%">${matching.map(inv => rollOrderHtml(inv)).join("")}</div>`;
+  const html = `<div style="direction:rtl;width:100%">${matching.map(inv => tagOrderHtml(inv)).join("")}</div>`;
   printDoc(html, async () => {
     await Promise.all(matching.map(inv =>
       updateDoc(doc(db, "shops", S.shopId, "invoices", inv.id), { printed: true, printedAt: serverTimestamp() })
@@ -1361,9 +1444,9 @@ function printBatchRange(fromNum, toNum) {
   });
 }
 
-const lblHtml = inv => [...pcs(inv).map(p => [p.code, inv.customerName]), inv.custCode && [inv.custCode, "باركود العميل: " + inv.customerName], inv.famCode && [inv.famCode, "باركود الأسرة: " + inv.familyName]].filter(Boolean)
-  .map(([c, n]) => `<div style="display:inline-block;border:1px dashed #000;padding:6px;margin:4px;text-align:center">${barcode(c)}<div dir="ltr"><b>${esc(c)}</b></div><div>${esc(n)}</div></div>`).join("");
-const backupHtml = () => S.invoices.map(i => finHtml(i) + prodHtml(i)).join("");
+const lblHtml = inv => `<div class="pg"><div class="label-card">${tagOrderHtml(inv).replace(/^<div class="pg">|<\/div>$/g, "")}</div></div>`;
+const backupHtml = () => S.invoices.map(i => finHtml(i) + tagOrderHtml(i)).join("");
+
 function printDoc(html, afterPrint) {
   let pa = $("#pa"); if (!pa) { pa = document.createElement("div"); pa.id = "pa"; document.body.appendChild(pa); }
   pa.innerHTML = html; document.body.classList.add("printing");
@@ -1374,7 +1457,7 @@ function printDoc(html, afterPrint) {
   setTimeout(() => window.print(), 100);
 }
 function printCustomerOrders(invoices, afterPrint) {
-  const html = invoices.slice().sort((a,b) => (Number(a.invNum)||0)-(Number(b.invNum)||0)).map(inv => prodHtml(inv)).join("");
+  const html = invoices.slice().sort((a,b) => (Number(a.invNum)||0)-(Number(b.invNum)||0)).map(inv => tagOrderHtml(inv)).join("");
   printDoc(html, afterPrint);
 }
 
@@ -1505,7 +1588,7 @@ function viewList() {
   groups.sort((a,b) => S.customerView === "printed" ? b.newestPrint-a.newestPrint : a.oldestUnprinted-b.oldestUnprinted);
   return `<div class="auth-card no-print"><input id="q" placeholder="بحث: اسم العميل / هاتف / رقم فاتورة / باركود" value="${esc(S.q || "")}"></div>
     <div class="auth-card no-print" style="margin-bottom:8px">
-      <div style="font-weight:800;color:var(--gold-txt);margin-bottom:6px">🖨️ طباعة متسلسلة حسب التوقيت الزمني (سلسلة متصلة مع الباركود أسفل كل فاتورة)</div>
+      <div style="font-weight:800;color:var(--gold-txt);margin-bottom:6px">🖨️ طباعة متسلسلة حسب التوقيت الزمني (كل بطاقة بنفس التقسيم والحجم)</div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <label style="margin:0;flex:1;min-width:95px">من فاتورة رقم <input id="batch_from" type="number" inputmode="numeric" dir="ltr" value="2" min="1" style="margin-top:2px;padding:7px"></label>
         <label style="margin:0;flex:1;min-width:95px">إلى فاتورة رقم <input id="batch_to" type="number" inputmode="numeric" dir="ltr" value="100" min="1" style="margin-top:2px;padding:7px"></label>
@@ -1705,7 +1788,6 @@ function bindSys() {
     try { await updateDoc(doc(db, "shops", id), d); await loadSys(); } catch (e) { fail(e); }
   });
 }
-
 
 const its = g => S.stg ? g.items.filter(i => pcs(i).some(p => p.stage === S.stg)) : g.items;
 const stgChips = () => `<div class="customer-subtabs no-print">${["", "قص", "خياطة", "تزرير", "كوي", "جاهز"].map(s => `<button data-stg="${s}" class="${(S.stg || "") === s ? "active" : ""}">${s || "الكل"}</button>`).join("")}</div>`;
