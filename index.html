@@ -265,7 +265,7 @@ main { max-width: 740px; margin: 0 auto; padding: 8px; }
 
 .row-15-17 {
   display: grid;
-  grid-template-columns: 44% 33% 23%;
+  grid-template-columns: repeat(3, 1fr);
   border-bottom: 1px solid var(--bdr);
   align-items: stretch;
 }
@@ -988,51 +988,12 @@ function renderExcelSheet() {
         <div class="zip-row" style="padding:3px 5px" data-toggle="zipperHidden">${chk(f.zipperHidden)}<span>سحاب مخفي</span></div>
         <div class="zip-row" style="padding:3px 5px;border-bottom:0" data-toggle="zipperVisible">${chk(f.zipperVisible)}<span>سحاب باين</span></div>
       </div>
-      <div class="col-box">
-        <div class="grey-cell" style="padding:2px;border-bottom:1px solid var(--bdr)">ملاحظات الجيوب</div>
-        <div style="flex:1;display:flex;align-items:center;padding:2px"><textarea class="cell-inp" rows="4" style="resize:none;font-size:10px;line-height:1.3" data-f="pocketNotes" placeholder="ملاحظة...">${esc(f.pocketNotes)}</textarea></div>
-      </div>
-      <div class="col-box">
-        <div class="grey-cell" style="padding:2px;border-bottom:1px solid var(--bdr)">نوع الخياطة</div>
-        <div class="zip-row" style="padding:4px 4px;font-size:9.5px" data-toggle="sewingDoubleJeans">${chk(f.sewingDoubleJeans)}<span>دبل جينز</span></div>
-        <div class="zip-row" style="padding:4px 4px;font-size:9.5px;border-bottom:0" data-toggle="sewingMabroom">${chk(f.sewingMabroom)}<span>مبروم</span></div>
-      </div>
-    </div>
-
-    <div class="pocket-notes-row">
-      <div style="border-left:1px solid var(--bdr)">
-        <div class="grey-cell" style="padding:3px;border-bottom:1px solid var(--bdr)">ملاحظة للجبزور</div>
-        <input class="cell-inp" data-f="jabzoorNote" value="${esc(f.jabzoorNote)}" placeholder="اكتب ملاحظة الجبزور">
-      </div>
-      <div>
-        <div class="grey-cell" style="padding:3px;border-bottom:1px solid var(--bdr)">ملاحظة جيب</div>
-        <input class="cell-inp" data-f="pocketNote" value="${esc(f.pocketNote)}" placeholder="اكتب ملاحظة الجيب">
-      </div>
-    </div>
-
-    <div class="row-15-17" style="grid-template-columns:46% 31% 23%">
-      <div class="col-box">
-        <div class="grey-cell" style="padding:2px;border-bottom:1px solid var(--bdr)">أشكال الجيب العلوي</div>
-        <div class="shapes-4-grid">
-          ${[
-            ["muraaba", "مربع"],
-            ["aadi", "عادي"],
-            ["musaddas", "مسدس"],
-            ["maarabi", "جيب ماربي"]
-          ].map(([k, lbl]) => `
-            <div class="shape-4-item" data-topshape="${k}">
-              <span class="shape-4-lbl">${lbl}</span>
-              ${svgPocket(k)}
-              ${chk(f.topPocketShape === k)}
-            </div>
-          `).join("")}
-        </div>
-      </div>
 
       <div class="col-box">
+        <div class="grey-cell" style="padding:2px;border-bottom:1px solid var(--bdr)">الجيوب</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--bdr)">
-          <div class="opt-cell" style="border-left:1px solid var(--bdr);padding:3px 2px" data-sidechoice="جيوب">${chk(f.sideChoice === "جيوب")}<span>جيوب</span></div>
-          <div class="opt-cell" style="padding:3px 2px" data-sidechoice="جيب يمين">${chk(f.sideChoice === "جيب يمين")}<span>جيب يمين</span></div>
+          <div class="opt-cell" style="border-left:1px solid var(--bdr);padding:4px 2px" data-sidechoice="جيوب">${chk(f.sideChoice === "جيوب")}<span>جيوب</span></div>
+          <div class="opt-cell" style="padding:4px 2px" data-sidechoice="جيب يمين">${chk(f.sideChoice === "جيب يمين")}<span>جيب يمين</span></div>
         </div>
         <div class="sides-3-grid">
           ${[
@@ -1046,17 +1007,52 @@ function renderExcelSheet() {
             </div>
           `).join("")}
         </div>
+        <div style="border-bottom:1px solid var(--bdr)">
+          <div class="grey-cell" style="padding:2px;border-bottom:1px solid var(--bdr)">ملاحظة جيب</div>
+          <input class="cell-inp" data-f="pocketNote" value="${esc(f.pocketNote)}" placeholder="اكتب ملاحظة الجيب">
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
+          <div class="grey-cell" style="padding:2px;border-bottom:1px solid var(--bdr)">ملاحظة للجبزور</div>
+          <input class="cell-inp" data-f="jabzoorNote" value="${esc(f.jabzoorNote)}" placeholder="اكتب ملاحظة الجبزور">
+        </div>
       </div>
 
       <div class="col-box">
+        <div class="grey-cell" style="padding:2px;border-bottom:1px solid var(--bdr)">نوع الخياطة</div>
+        <div class="zip-row" style="padding:4px 4px;font-size:9.5px" data-toggle="sewingDoubleJeans">${chk(f.sewingDoubleJeans)}<span>دبل جينز</span></div>
+        <div class="zip-row" style="padding:4px 4px;font-size:9.5px" data-toggle="sewingMabroom">${chk(f.sewingMabroom)}<span>مبروم</span></div>
         <div class="grey-cell" style="padding:2px;border-bottom:1px solid var(--bdr)">رقم كتلوج الكبس</div>
         <div style="border-bottom:1px solid var(--bdr)"><input class="cell-inp" data-f="snapCatalogNum" type="number" inputmode="numeric" dir="ltr" value="${esc(f.snapCatalogNum)}" placeholder="اكتب الرقم"></div>
         <div class="sub-grey-cell" style="padding:2px;border-bottom:1px solid var(--bdr)">رقم الكبس</div>
         <div style="border-bottom:1px solid var(--bdr)"><input class="cell-inp" data-f="snapNum" type="number" inputmode="numeric" dir="ltr" value="${esc(f.snapNum)}" placeholder="اكتب الرقم"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr">
+        <div style="display:grid;grid-template-columns:1fr 1fr;flex:1">
           <div class="opt-cell" style="border-left:1px solid var(--bdr);padding:3px 2px" data-toggle="buttonsChk">${chk(f.buttonsChk)}<span>ازرار</span></div>
           <div class="opt-cell" style="padding:3px 2px" data-toggle="tarkeeba1">${chk(f.tarkeeba1)}<span>1 تركيبة</span></div>
         </div>
+      </div>
+    </div>
+
+    <div class="row-15-17">
+      <div class="col-box" style="grid-column:span 2">
+        <div class="grey-cell" style="padding:2px;border-bottom:1px solid var(--bdr)">أشكال الجيب العلوي</div>
+        <div class="shapes-4-grid" style="grid-template-columns:repeat(4,1fr)">
+          ${[
+            ["muraaba", "مربع"],
+            ["aadi", "عادي"],
+            ["musaddas", "مسدس"],
+            ["maarabi", "جيب ماربي"]
+          ].map(([k, lbl]) => `
+            <div class="shape-4-item" style="border-bottom:0" data-topshape="${k}">
+              <span class="shape-4-lbl" style="font-size:9.5px">${lbl}</span>
+              ${svgPocket(k)}
+              ${chk(f.topPocketShape === k)}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+      <div class="col-box">
+        <div class="grey-cell" style="padding:2px;border-bottom:1px solid var(--bdr)">ملاحظات جيب الصدر</div>
+        <div style="flex:1;display:flex;align-items:center;padding:2px"><textarea class="cell-inp" rows="3" style="resize:none;font-size:10px;line-height:1.3" data-f="pocketNotes" placeholder="ملاحظات جيب الصدر...">${esc(f.pocketNotes)}</textarea></div>
       </div>
     </div>
 
