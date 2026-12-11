@@ -395,7 +395,16 @@ main { max-width: 740px; margin: 0 auto; padding: 8px; }
   main { max-width: 100%; padding: 0; }
   .sheet-wrap { border: 1.5px solid #000; border-radius: 0; box-shadow: none; }
 }
-.trk{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}.trk span{font-size:10.5px;padding:2px 6px;border-radius:8px}</style>
+.trk{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}.trk span{font-size:10.5px;padding:2px 6px;border-radius:8px}
+.fab-subtabs { display:flex; gap:6px; margin:8px 0; }
+.fab-subtabs button { flex:1; border:1px solid var(--bdr); border-radius:7px; padding:7px 4px; background:#fff; font-family:inherit; font-weight:800; font-size:11.5px; cursor:pointer; }
+.fab-subtabs button.active { background:var(--gold-grad); color:#fff; border-color:var(--gold-dark); }
+.fab-badge { display:inline-block; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:2px 7px; border-radius:6px; font-size:10.5px; font-weight:800; }
+.fab-warn { background:#fef2f2; color:#dc2626; border:1.5px solid #f87171; padding:6px 8px; border-radius:7px; font-size:11.5px; font-weight:800; margin-top:4px; text-align:center; }
+.fab-ok { background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; padding:6px 8px; border-radius:7px; font-size:11px; font-weight:800; margin-top:4px; text-align:center; }
+.modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:center; justify-content:center; z-index:9999; padding:14px; }
+.modal-card { background:#fff; border-radius:12px; border-top:4px solid var(--gold-top); padding:16px; max-width:360px; width:100%; box-shadow:0 12px 32px rgba(0,0,0,0.25); text-align:center; }
+</style>
 </head>
 <body>
 <main id="app"></main>
@@ -431,13 +440,64 @@ const STAGES = ["جديد", "قص", "خياطة", "تزرير", "كوي", "جا�
 const WORKER_STAGE = { cutter: "قص", piece: "قص", tailor: "خياطة", button: "تزرير", iron: "كوي" };
 
 const DEFAULT_FABRICS = [
-  { name: "سميراميس ياباني", cat: "CAT-101" },
-  { name: "ريتشي سوبر", cat: "CAT-102" },
-  { name: "تويوبو ياباني", cat: "CAT-103" },
-  { name: "كوري فاخر", cat: "CAT-104" },
-  { name: "سلك هندي", cat: "CAT-105" },
-  { name: "قطن مصري", cat: "CAT-106" }
+  { name: "سميراميس ياباني", width: 58, rolls: [{ cat: "1", yards: 25 }] },
+  { name: "ريتشي سوبر", width: 58, rolls: [{ cat: "1", yards: 25 }] },
+  { name: "تويوبو ياباني", width: 58, rolls: [{ cat: "1", yards: 25 }] },
+  { name: "كوري فاخر", width: 58, rolls: [{ cat: "1", yards: 25 }] },
+  { name: "سلك هندي", width: 36, rolls: [{ cat: "1", yards: 30 }] },
+  { name: "قطن مصري", width: 36, rolls: [{ cat: "1", yards: 30 }] }
 ];
+
+function getFabricList() {
+  const saved = S.shop?.fabricInventory;
+  if (Array.isArray(saved) && saved.length) return saved;
+  return S.fabrics;
+}
+
+function calcRequiredYards(f, fabricObj) {
+  const len = parseFloat(f.len) || 0;
+  const hand = parseFloat(f.hand) || 0;
+  const chest = parseFloat(f.chest) || 0;
+  const qty = Math.max(1, parseInt(f.qty) || 1);
+  if (!len) return 0;
+  const width = Number(fabricObj?.width) || 58;
+  const hasCuff = !!(f.cuffStuffed || f.cuffPlain || f.cuffFabric || (f.cuffShape && f.cuffShape !== "كم سادة"));
+  const isWideOrShalq = chest >= 23 || String(f.measureNote || "").includes("شلق");
+  const sleeveExtra = isWideOrShalq ? (hasCuff ? 0.5 : 5) : 0;
+  // Width 36: when chest >= 23 or shalq, two wide sleeves cannot fit side-by-side within 36", add extra hand allowance
+  const wide36HandExtra = (width === 36 && isWideOrShalq && hand > 0) ? Math.round(hand * 0.5) : 0;
+  let inches = 0;
+  if (width === 36) {
+    inches = ((len + 7) * 2) + hand + wide36HandExtra + sleeveExtra;
+  } else {
+    // Width 58: body length + hem (7") + full sleeve length (hand) + sleeve allowance
+    inches = (len + 7) + hand + sleeveExtra;
+  }
+  const yardsPerPiece = inches / 36;
+  return Math.round(yardsPerPiece * qty * 100) / 100;
+}
+
+function getStockStatus(f) {
+  const fname = (f.fabricName || "").trim();
+  const cat = (f.catalogNum || "").trim();
+  if (!fname) return null;
+  const list = getFabricList();
+  const fab = list.find(x => x.name.trim() === fname);
+  if (!fab) return null;
+  const rolls = fab.rolls || [];
+  const roll = cat ? rolls.find(r => String(r.cat).trim() === cat) : null;
+  const reqYards = calcRequiredYards(f, fab);
+  if (cat && !roll) {
+    return { fab, roll: null, available: 0, required: reqYards, insufficient: true, missingCat: true };
+  }
+  if (!roll) {
+    const totalYards = rolls.reduce((s, r) => s + (parseFloat(r.yards) || 0), 0);
+    return { fab, roll: null, available: totalYards, required: reqYards, insufficient: false, noCatSelected: true };
+  }
+  const avail = parseFloat(roll.yards) || 0;
+  const insufficient = avail <= 0 || (reqYards > 0 && avail < reqYards);
+  return { fab, roll, available: avail, required: reqYards, insufficient };
+}
 
 const $ = s => document.querySelector(s);
 const app$ = $("#app");
@@ -452,6 +512,7 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({
 let S = {
   user: null, shopId: null, shop: null, me: null, pendingShopSetup: false,
   tab: "sheet", invoices: [], members: [], fabrics: [...DEFAULT_FABRICS],
+  fabSetTab: "cat", fabSelName: "", fabSelCat: "", fabNewName: "", fabNewCat: "", fabNewYards: "", fabPendingSave: null,
   msg: "", q: "", customerView: "unprinted", logs: [], sysShops: null, scanned: null, form: freshForm()
 };
 let unsub = [];
@@ -765,6 +826,22 @@ function bindNav() {
   $("#out") && ($("#out").onclick = () => signOut(auth));
 }
 
+function renderStockBanner(f) {
+  const st = getStockStatus(f);
+  if (!st) return "";
+  if (st.missingCat) {
+    return `<div class="fab-warn no-print">⚠️ لايوجد قماش كافي — رقم الكتلوج (${esc(f.catalogNum)}) غير موجود لقماش "${esc(st.fab.name)}"</div>`;
+  }
+  if (st.noCatSelected) {
+    return `<div class="fab-ok no-print">📦 قماش <b>${esc(st.fab.name)}</b> (عرض ${esc(st.fab.width || 58)} إنش) • إجمالي الطيقان: <b>${(st.fab.rolls || []).length}</b> • الإجمالي: <b>${st.available}</b> ياردة — اختر رقم الكتلوج للتحقق</div>`;
+  }
+  if (st.insufficient) {
+    return `<div class="fab-warn no-print">⛔ لايوجد قماش كافي — كتلوج #${esc(st.roll.cat)} (${esc(st.fab.name)}): المتوفر <b>${st.available}</b> ياردة${st.required > 0 ? ` والمطلوب <b>${st.required}</b> ياردة` : " (منتهي)"}</div>`;
+  }
+  const remAfter = st.required > 0 ? Math.max(0, Math.round((st.available - st.required) * 100) / 100) : st.available;
+  return `<div class="fab-ok no-print">✅ كتلوج #${esc(st.roll.cat)} (${esc(st.fab.name)} - عرض ${esc(st.fab.width || 58)} إنش): المتوفر <b>${st.available}</b> ياردة${st.required > 0 ? ` | المطلوب: <b>${st.required}</b> ياردة | المتبقي بعد القص: <b>${remAfter}</b> ياردة` : ""}</div>`;
+}
+
 function renderExcelSheet() {
   const f = S.form;
   const chk = on => `<span class="chk-btn ${on ? "on" : ""}">${on ? "✓" : ""}</span>`;
@@ -794,9 +871,14 @@ function renderExcelSheet() {
         <td colspan="3"><input class="cell-inp" data-f="customerName" value="${esc(f.customerName)}" placeholder="اكتب اسم العميل"></td>
         <td colspan="3"><input class="cell-inp" data-f="phone" type="tel" inputmode="numeric" dir="ltr" value="${esc(f.phone)}" placeholder="77xxxxxxx"></td>
         <td colspan="3"><input class="cell-inp" id="inp_fabric" list="fabrics_dl" data-f="fabricName" value="${esc(f.fabricName)}" placeholder="اختر أو اكتب">
-          <datalist id="fabrics_dl">${S.fabrics.map(x => `<option value="${esc(x.name)}">`).join("")}</datalist>
+          <datalist id="fabrics_dl">${getFabricList().map(x => `<option value="${esc(x.name)}">`).join("")}</datalist>
         </td>
-        <td colspan="3"><input class="cell-inp" id="inp_cat" data-f="catalogNum" inputmode="numeric" dir="ltr" value="${esc(f.catalogNum)}" placeholder="الكتالوج"></td>
+        <td colspan="3"><input class="cell-inp" id="inp_cat" list="cats_dl" data-f="catalogNum" inputmode="numeric" dir="ltr" value="${esc(f.catalogNum)}" placeholder="الكتالوج">
+          <datalist id="cats_dl">${(() => {
+            const fab = getFabricList().find(x => x.name.trim() === (f.fabricName || "").trim());
+            return fab && fab.rolls ? fab.rolls.map(r => `<option value="${esc(r.cat)}">المتوفر: ${esc(r.yards)} ياردة</option>`).join("") : "";
+          })()}</datalist>
+        </td>
       </tr>
       <tr>
         <td colspan="3" class="grey-cell">المدفوع</td>
@@ -834,6 +916,8 @@ function renderExcelSheet() {
         <td colspan="2"><div class="opt-cell" data-style="كويتي">${chk(f.tailorType === "كويتي")}<span>كويتي</span></div></td>
       </tr>
     </table>
+
+    <div id="fabric_stock_banner">${renderStockBanner(f)}</div>
 
     <div class="sec-hdr">المقاسات</div>
     <table class="tbl">
@@ -1056,8 +1140,19 @@ function bindExcelSheet() {
       if (k === "fabricName") {
         const t = S.shop?.fabricRules?.[inp.value.trim()];
         if (t) { S.form.tailorUid = t; const e = $("#sel_tailor"); if (e) e.value = t; }
-        const hit = S.fabrics.find(x => x.name.trim() === inp.value.trim());
-        if (hit && $("#inp_cat")) { S.form.catalogNum = hit.cat; $("#inp_cat").value = hit.cat; }
+        const fab = getFabricList().find(x => x.name.trim() === inp.value.trim());
+        const dl = $("#cats_dl");
+        if (dl) {
+          dl.innerHTML = fab && fab.rolls ? fab.rolls.map(r => `<option value="${esc(r.cat)}">المتوفر: ${esc(r.yards)} ياردة</option>`).join("") : "";
+        }
+        if (fab && fab.rolls && fab.rolls.length === 1 && $("#inp_cat") && !S.form.catalogNum) {
+          S.form.catalogNum = String(fab.rolls[0].cat);
+          $("#inp_cat").value = S.form.catalogNum;
+        }
+      }
+      if (["fabricName", "catalogNum", "len", "hand", "chest", "qty", "measureNote"].includes(k)) {
+        const b = $("#fabric_stock_banner");
+        if (b) b.innerHTML = renderStockBanner(S.form);
       }
     };
   });
@@ -1084,20 +1179,37 @@ function bindExcelSheet() {
 
 async function saveInvoice(shouldPrint) {
   if (!S.form.customerName.trim()) { S.msg = "يرجى كتابة اسم العميل قبل الحفظ"; return go(); }
+  const st = getStockStatus(S.form);
+  if (st && st.insufficient) {
+    S.msg = "لايوجد قماش كافي";
+    return go();
+  }
   try {
     if (lockedOffline()) throw new Error("تجاوزت مدة العمل دون اتصال (3 أيام). اتصل بالإنترنت");
     const n = Math.max(1, parseInt(S.form.qty) || 1);
     const fam = S.form.familyName.trim() || (n >= FAM_MIN ? S.form.customerName.trim() + " (أسرة)" : "");
     const nextNum = Number(S.form.invNum) + 1;
+    const usedYards = st && st.roll ? st.required : 0;
     const payload = {
-      ...S.form, familyName: fam, famCode: fam ? "F" + hash(fam) : "",
+      ...S.form, usedYards, familyName: fam, famCode: fam ? "F" + hash(fam) : "",
       custCode: "C" + S.form.phone.replace(/\D/g, ""),
       pieces: Array.from({ length: n }, (_, i) => ({ code: "P" + S.form.invNum + "-" + (i + 1), stage: "قص" })),
       stage: "قص", printed: false, createdBy: S.user.uid, createdByName: myName(), createdAt: serverTimestamp()
     };
     const ref = await addDoc(collection(db, "shops", S.shopId, "invoices"), payload);
+    if (st && st.roll && usedYards > 0) {
+      const invList = JSON.parse(JSON.stringify(getFabricList()));
+      const fabItem = invList.find(x => x.name.trim() === st.fab.name.trim());
+      if (fabItem && fabItem.rolls) {
+        const rollItem = fabItem.rolls.find(r => String(r.cat).trim() === String(st.roll.cat).trim());
+        if (rollItem) {
+          rollItem.yards = Math.max(0, Math.round(((parseFloat(rollItem.yards) || 0) - usedYards) * 100) / 100);
+          S.shop.fabricInventory = invList;
+          await updateDoc(doc(db, "shops", S.shopId), { fabricInventory: invList });
+        }
+      }
+    }
     const saved = { ...payload, id: ref.id, createdAt: new Date() };
-    if (S.form.fabricName.trim() && S.form.catalogNum.trim() && !S.fabrics.some(x => x.name === S.form.fabricName.trim())) S.fabrics.push({ name: S.form.fabricName.trim(), cat: S.form.catalogNum.trim() });
     S.form = freshForm(); S.form.invNum = nextNum; S.msg = ""; S.tab = "list"; S.customerView = "unprinted"; go();
     if (shouldPrint) setTimeout(() => printCustomerOrders([saved], async () => { await updateDoc(doc(db, "shops", S.shopId, "invoices", ref.id), { printed: true, printedAt: serverTimestamp() }); }), 150);
   } catch (e) { fail(e); }
@@ -1298,8 +1410,105 @@ function viewRep() {
     + card("سجل حركة القطع", ok.slice(0, 40).map(l => `<div class="pc-row"><span dir="ltr">${esc(l.code)}</span><span>${esc(l.from)} ← ${esc(l.to)} • ${esc(l.byName || "")}</span><span>${tm(l)}</span></div>`).join(""));
 }
 function viewRules() {
-  const T = tailors(), R = S.shop?.fabricRules || {};
-  return `<div class="auth-card"><h3>الأقمشة (الاسم والكتلوج) وربطها بالخياطين</h3>${T.length ? S.fabrics.map(f => `<label>${esc(f.name)} (${esc(f.cat)})</label><select data-rule="${esc(f.name)}"><option value="">بدون</option>${T.map(m => `<option value="${m.id}" ${R[f.name] === m.id ? "selected" : ""}>${esc(m.name || m.email)}</option>`).join("")}</select>`).join("") : "<p>أضف خياطين معتمدين أولاً من تبويب الطاقم.</p>"}</div>`;
+  const T = tailors(), R = S.shop?.fabricRules || {}, list = getFabricList();
+  return `<div class="auth-card"><h3>ربط الأقمشة بالخياطين</h3>${T.length ? list.map(f => `<label>${esc(f.name)} (عرض ${esc(f.width || 58)} إنش)</label><select data-rule="${esc(f.name)}"><option value="">بدون</option>${T.map(m => `<option value="${m.id}" ${R[f.name] === m.id ? "selected" : ""}>${esc(m.name || m.email)}</option>`).join("")}</select>`).join("") : "<p>أضف خياطين معتمدين أولاً من تبويب الطاقم.</p>"}</div>`;
+}
+
+function viewFabricInventorySettings() {
+  const list = getFabricList();
+  const selFab = list.find(x => x.name === S.fabSelName) || list[0] || null;
+  const rolls = selFab?.rolls || [];
+  const selRoll = rolls.find(r => String(r.cat) === String(S.fabSelCat)) || rolls[0] || null;
+  const totalShopYards = list.reduce((acc, f) => acc + (f.rolls || []).reduce((s, r) => s + (parseFloat(r.yards) || 0), 0), 0);
+  const totalShopPieces = list.reduce((acc, f) => acc + (f.rolls || []).length, 0);
+
+  return `
+  <div class="auth-card">
+    <h3>🧵 إدارة مخزون الأقمشة والكتالوجات (الياردات)</h3>
+    <div class="dash-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">
+      <div class="dash-box"><b>${list.length}</b>أصناف الأقمشة</div>
+      <div class="dash-box"><b>${totalShopPieces}</b>إجمالي الطيقان</div>
+      <div class="dash-box"><b>${Math.round(totalShopYards * 100) / 100}</b>إجمالي الياردات</div>
+    </div>
+
+    <div style="background:#f8fafc;border:1px solid var(--bdr);border-radius:9px;padding:10px;margin-bottom:10px">
+      <div style="font-weight:800;color:var(--gold-txt);margin-bottom:4px">➕ إضافة قماش أو طاقة جديدة</div>
+      <label>اسم القماش (مثال: البحر)</label>
+      <input id="fab_new_name" list="fab_existing_dl" value="${esc(S.fabNewName)}" placeholder="اكتب اسم القماش">
+      <datalist id="fab_existing_dl">${list.map(x => `<option value="${esc(x.name)}">`).join("")}</datalist>
+
+      <div class="fab-subtabs">
+        <button type="button" data-fabtab="cat" class="${S.fabSetTab !== "yards" ? "active" : ""}">📑 تبويب رقم الكتلوج</button>
+        <button type="button" data-fabtab="yards" class="${S.fabSetTab === "yards" ? "active" : ""}">📏 تبويب عدد الياردات</button>
+      </div>
+
+      ${S.fabSetTab !== "yards" ? `
+        <label>رقم الكتلوج / رقم الطاقة (مثال: 1 من 8)</label>
+        <input id="fab_new_cat" inputmode="numeric" dir="ltr" value="${esc(S.fabNewCat)}" placeholder="اكتب رقم الكتلوج (مثال: 1)">
+      ` : `
+        <label>عدد الياردات في هذه الطاقة (مثال: 17)</label>
+        <input id="fab_new_yards" type="number" step="0.1" inputmode="decimal" dir="ltr" value="${esc(S.fabNewYards)}" placeholder="اكتب عدد الياردات (مثال: 17)">
+      `}
+
+      <div style="font-size:11px;color:var(--sub-lbl);margin-top:6px">
+        البيانات المدخلة حالياً: الاسم <b>${esc(S.fabNewName || "—")}</b> | الكتلوج <b>${esc(S.fabNewCat || "—")}</b> | الياردات <b>${esc(S.fabNewYards || "—")}</b>
+      </div>
+      <button type="button" class="btn-gold" id="fab_save_btn">💾 حفظ القماش والكتلوج</button>
+    </div>
+
+    <div style="background:#fffdf7;border:1px solid var(--gold-btn);border-radius:9px;padding:10px;margin-bottom:10px">
+      <div style="font-weight:800;color:var(--gold-txt);margin-bottom:4px">🔍 استعلام سريع عن عدد الياردات بالكتلوج</div>
+      <label>اختر اسم القماش</label>
+      <select id="fab_q_name">
+        ${list.map(f => `<option value="${esc(f.name)}" ${selFab && selFab.name === f.name ? "selected" : ""}>${esc(f.name)} (عرض ${esc(f.width || 58)} إنش — ${(f.rolls || []).length} طيقان)</option>`).join("")}
+      </select>
+      <label>اختر رقم الكتلوج</label>
+      <select id="fab_q_cat">
+        ${rolls.length ? rolls.map(r => `<option value="${esc(r.cat)}" ${selRoll && String(selRoll.cat) === String(r.cat) ? "selected" : ""}>كتلوج رقم ${esc(r.cat)}</option>`).join("") : `<option value="">لا توجد طيقان مسجلة</option>`}
+      </select>
+      ${selRoll ? `
+        <div class="${parseFloat(selRoll.yards) > 0 ? "fab-ok" : "fab-warn"}" style="margin-top:8px;font-size:13px">
+          عدد الياردات المتوفرة في كتلوج (${esc(selRoll.cat)}): <b>${esc(selRoll.yards)}</b> ياردة
+        </div>
+      ` : ""}
+    </div>
+
+    <div>
+      <div style="font-weight:800;margin-bottom:6px">📋 جرد جميع الأقمشة والكتالوجات وعدد القطع</div>
+      ${list.map((f, fi) => {
+        const fRolls = f.rolls || [];
+        const fYards = fRolls.reduce((s, r) => s + (parseFloat(r.yards) || 0), 0);
+        return `<div class="inv-card" style="padding:9px;margin-bottom:7px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><b>${esc(f.name)}</b> <span class="fab-badge">عرض ${esc(f.width || 58)} إنش</span></div>
+            <span class="badge-stage">${fRolls.length} طيقان • ${Math.round(fYards * 100) / 100} ياردة</span>
+          </div>
+          <div style="margin-top:6px">
+            ${fRolls.map((r, ri) => `
+              <div class="pc-row">
+                <span>كتلوج رقم: <b>${esc(r.cat)}</b></span>
+                <span style="color:${parseFloat(r.yards) > 0 ? "var(--ok)" : "var(--err)"};font-weight:800">${esc(r.yards)} ياردة</span>
+                <button type="button" class="btn-sm dk" data-delroll="${fi}|${ri}">حذف</button>
+              </div>
+            `).join("") || `<div style="font-size:11px;color:var(--sub-lbl)">لا توجد طيقان</div>`}
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+  </div>
+  ${S.fabPendingSave ? `
+    <div class="modal-backdrop">
+      <div class="modal-card">
+        <h3 style="margin:0 0 8px;color:var(--gold-txt)">اختر عرض القماش</h3>
+        <p style="margin:0 0 12px;font-size:13px">قماش <b>${esc(S.fabPendingSave.name)}</b> — كتلوج رقم <b>${esc(S.fabPendingSave.cat)}</b> (${esc(S.fabPendingSave.yards)} ياردة)<br>هل العرض 36 أو 58؟</p>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn-gold" style="margin:0;flex:1" data-pickwidth="36">36 إنش</button>
+          <button type="button" class="btn-dark" style="margin:0;flex:1" data-pickwidth="58">58 إنش</button>
+        </div>
+        <button type="button" class="btn-sm dk" style="margin-top:10px;width:100%" id="fab_cancel_width">إلغاء</button>
+      </div>
+    </div>
+  ` : ""}`;
 }
 function renderMembers() {
   const own = S.me.role === "owner";
@@ -1362,10 +1571,102 @@ const stgChips = () => `<div class="customer-subtabs no-print">${["", "قص", "�
 const strip = i => { const P = pcs(i), n = P.length; return `<div class="trk">${["قص", "خياطة", "تزرير", "كوي", "جاهز"].map(s => { const k = STAGES.indexOf(s), done = P.filter(p => STAGES.indexOf(p.stage) > k).length, cur = P.filter(p => p.stage === s).length, ok = done === n, c = ok ? "#16a34a" : cur ? "#d4a017" : "#cbd5e1"; return `<span style="background:${c};color:${c === "#cbd5e1" ? "#334155" : "#fff"}">${s === "تزرير" ? "تزرير وكبس" : s} ${done}/${n}</span>`; }).join("")}</div>`; };
 function viewSet() {
   const A = (h, t) => `<a href="${h}" style="display:inline-block;margin:4px;padding:8px 12px;border-radius:8px;background:#1e293b;color:#fff;text-decoration:none">${t}</a>`;
-  return `${viewRules()}${can("mem") ? `<div class="auth-card"><h3>إدارة المشرفين</h3></div>` + renderMembers() : ""}
+  return `${viewFabricInventorySettings()}${viewRules()}${can("mem") ? `<div class="auth-card"><h3>إدارة المشرفين</h3></div>` + renderMembers() : ""}
   <div class="auth-card"><h3>التواصل مع المطور</h3><b>وسيم الكرشمي</b><div dir="ltr">776080299</div><div dir="ltr">handsomealkrschmi@gmail.com</div>${A("tel:776080299", "📞 اتصال")}${A("https://wa.me/967776080299", "💬 واتساب")}${A("mailto:handsomealkrschmi@gmail.com", "✉️ بريد")}</div>`;
 }
-function bindSet() { BINDS.rules(); if (can("mem")) bindMembers(); }
+function bindFabricInventorySettings() {
+  const nInp = $("#fab_new_name");
+  if (nInp) nInp.oninput = () => { S.fabNewName = nInp.value; };
+  const cInp = $("#fab_new_cat");
+  if (cInp) cInp.oninput = () => { S.fabNewCat = cInp.value; };
+  const yInp = $("#fab_new_yards");
+  if (yInp) yInp.oninput = () => { S.fabNewYards = yInp.value; };
+
+  document.querySelectorAll("[data-fabtab]").forEach(b => b.onclick = () => {
+    S.fabSetTab = b.dataset.fabtab;
+    go();
+  });
+
+  const saveBtn = $("#fab_save_btn");
+  if (saveBtn) saveBtn.onclick = () => {
+    const name = (S.fabNewName || "").trim();
+    const cat = (S.fabNewCat || "").trim();
+    const yards = parseFloat(S.fabNewYards);
+    if (!name) { S.msg = "يرجى إدخال اسم القماش"; return go(); }
+    if (!cat) { S.msg = "يرجى فتح تبويب رقم الكتلوج وإدخال رقم الكتلوج"; S.fabSetTab = "cat"; return go(); }
+    if (isNaN(yards) || yards < 0) { S.msg = "يرجى فتح تبويب عدد الياردات وإدخال عدد الياردات"; S.fabSetTab = "yards"; return go(); }
+    S.msg = "";
+    S.fabPendingSave = { name, cat, yards };
+    go();
+  };
+
+  document.querySelectorAll("[data-pickwidth]").forEach(b => b.onclick = async () => {
+    const width = Number(b.dataset.pickwidth);
+    const pending = S.fabPendingSave;
+    if (!pending) return;
+    try {
+      const invList = JSON.parse(JSON.stringify(getFabricList()));
+      let fab = invList.find(x => x.name.trim() === pending.name);
+      if (!fab) {
+        fab = { name: pending.name, width, rolls: [] };
+        invList.push(fab);
+      } else {
+        fab.width = width;
+        fab.rolls ||= [];
+      }
+      const exRoll = fab.rolls.find(r => String(r.cat).trim() === String(pending.cat));
+      if (exRoll) {
+        exRoll.yards = pending.yards;
+      } else {
+        fab.rolls.push({ cat: pending.cat, yards: pending.yards });
+      }
+      S.shop.fabricInventory = invList;
+      S.fabrics = invList;
+      S.fabSelName = pending.name;
+      S.fabSelCat = pending.cat;
+      S.fabNewCat = "";
+      S.fabNewYards = "";
+      S.fabPendingSave = null;
+      await updateDoc(doc(db, "shops", S.shopId), { fabricInventory: invList });
+      go();
+    } catch (e) {
+      S.fabPendingSave = null;
+      fail(e);
+    }
+  });
+
+  const cancelBtn = $("#fab_cancel_width");
+  if (cancelBtn) cancelBtn.onclick = () => { S.fabPendingSave = null; go(); };
+
+  const qName = $("#fab_q_name");
+  if (qName) qName.onchange = () => {
+    S.fabSelName = qName.value;
+    const fab = getFabricList().find(x => x.name === S.fabSelName);
+    S.fabSelCat = fab?.rolls?.[0]?.cat || "";
+    go();
+  };
+  const qCat = $("#fab_q_cat");
+  if (qCat) qCat.onchange = () => {
+    S.fabSelCat = qCat.value;
+    go();
+  };
+
+  document.querySelectorAll("[data-delroll]").forEach(b => b.onclick = async () => {
+    const [fi, ri] = b.dataset.delroll.split("|").map(Number);
+    try {
+      const invList = JSON.parse(JSON.stringify(getFabricList()));
+      if (invList[fi] && invList[fi].rolls) {
+        invList[fi].rolls.splice(ri, 1);
+        if (invList[fi].rolls.length === 0) invList.splice(fi, 1);
+      }
+      S.shop.fabricInventory = invList;
+      S.fabrics = invList;
+      await updateDoc(doc(db, "shops", S.shopId), { fabricInventory: invList });
+      go();
+    } catch (e) { fail(e); }
+  });
+}
+function bindSet() { bindFabricInventorySettings(); BINDS.rules(); if (can("mem")) bindMembers(); }
 const VIEWS = { sheet: renderExcelSheet, scan: viewScan, list: viewList, dash: viewDash, fam: viewFam, rep: viewRep, rules: viewRules, members: renderMembers, set: viewSet, sys: viewSys };
 const BINDS = {
   sheet: bindExcelSheet, set: bindSet, list: bindInvoices, dash() {}, fam() {}, members: bindMembers, sys: bindSys,
